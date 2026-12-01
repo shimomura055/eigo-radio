@@ -51,6 +51,8 @@
     return 'undecided';
   }
   function hasGrammarSpec(d) { return !!(d && d.grammar_spec); }
+  // 文法欄を出すか: 文法候補docに由来するデータ(grammar候補あり/grammar_spec)だけ。文法解説は廃止済み(GRAMMAR-EXPLANATION-ABOLITION-01)で、新規データには文法候補が無い=欄・読取テキストの文法行を出さない
+  function hasGrammar(d) { return !!(d && (hasGrammarSpec(d) || (d.grammar || []).length > 0)); }
   // 新仕様データ(grammar_spec有り)で提示候補があるのに未決定なら、送信/コピーを止める(0件は「適切な候補なし」の明示選択が必要。旧フォームの0件は引き継がない)
   function grammarBlocked(d, st) { return hasGrammarSpec(d) && grammarDecision(d, st) === 'undecided'; }
   function chooseGrammar(st, gids, id) {            // ラジオ操作: 他を外して1件にする
@@ -269,7 +271,7 @@
       '① Key Phrase (' + c[0] + '/3): ' + (s.groups[0].join(' / ') || 'なし') + '\n' +
       '② 追加解説 (①＋②=' + (c[0] + c[1]) + '/5): ' + (s.groups[1].join(' / ') || 'なし') + '\n' +
       '③ 本文意味表示 (累計=' + tot + '件): ' + (s.groups[2].join(' / ') || 'なし') + '\n' +
-      '文法 (' + s.grammar.length + '/' + GRAMMAR_MAX + '｜AI評価Top 1・Top 2から1件、または適切な候補なしで0件): ' + (s.grammar.map(function (g) { return (g.display_rank ? 'Top ' + g.display_rank + ' ' : '') + g.title; }).join(' / ') || (grammarDecision(d, st) === 'undecided' ? '未決定' : 'なし')) + '\n' +
+      (hasGrammar(d) ? '文法 (' + s.grammar.length + '/' + GRAMMAR_MAX + '｜AI評価Top 1・Top 2から1件、または適切な候補なしで0件): ' + (s.grammar.map(function (g) { return (g.display_rank ? 'Top ' + g.display_rank + ' ' : '') + g.title; }).join(' / ') || (grammarDecision(d, st) === 'undecided' ? '未決定' : 'なし')) + '\n' : '') +
       '自由コメント: ' + (st.comment || 'なし');
     var si = shaInfo(d);
     var lines = [];
@@ -285,9 +287,9 @@
       });
     });
     if (!anyItem) lines.push('(選択なし)');
-    lines.push('【文法解説(選択分の解説全文)】');
-    if (!s.grammar.length) lines.push('(選択なし)');
-    s.grammar.forEach(function (g) {
+    if (hasGrammar(d)) lines.push('【文法解説(選択分の解説全文)】');
+    if (hasGrammar(d) && !s.grammar.length) lines.push('(選択なし)');
+    (hasGrammar(d) ? s.grammar : []).forEach(function (g) {
       var r = grammarRecord(g);
       lines.push('・' + (r.rank_label ? r.rank_label + '｜' : '') + r.title + (r.explanation_status === 'provided' ? '\n' + r.explanation_full + (r.example ? '\n例: ' + r.example : '') : '\n【解説本文: 未生成】'));
     });
@@ -435,9 +437,11 @@
     exs.forEach(function (it) { L.push('- ' + it.term); selIds.push(['x', candIdOf(it)]); });
     L.push('');
     var gs = summary(d, st).grammar;
-    if (!gs.length) L.push('文法：選定なし');
-    gs.forEach(function (g) { L.push('文法：' + g.title, MARK_BEGIN, bodyView(g.body), MARK_END); });
-    L.push('');
+    if (hasGrammar(d)) {   // 文法欄を持つデータ(旧run・Y系)だけ読取テキストへ出す。文法解説は廃止済み=新規データは文法行なし(照合コードのg10は0のまま)
+      if (!gs.length) L.push('文法：選定なし');
+      gs.forEach(function (g) { L.push('文法：' + g.title, MARK_BEGIN, bodyView(g.body), MARK_END); });
+      L.push('');
+    }
     var com = normalizeComment(opts.comment !== undefined ? opts.comment : st.comment);   // 一括画面は合成コメント(opts.comment)を渡す。未指定=従来どおりst.comment
     L.push('自由コメント：' + (com || 'なし'));
     L.push('', '照合コード(変更しないでください)：' + makeCode(stem, d6, d, selIds, gs.map(function (g) { return [g.candidate_id || g.id, g.explanation_sha256 || '']; }), com));
@@ -687,7 +691,7 @@
   }
 
   return {
-    LIMITS: LIMITS, GRAMMAR_MAX: GRAMMAR_MAX, GRAMMAR_TOP_N: GRAMMAR_TOP_N, grammarPresented: grammarPresented, grammarIds: grammarIds, normalizeGrammar: normalizeGrammar, grammarDecision: grammarDecision, grammarBlocked: grammarBlocked, hasGrammarSpec: hasGrammarSpec, chooseGrammar: chooseGrammar, chooseGrammarNone: chooseGrammarNone, choicesOf: choicesOf, grammarStatus: grammarStatus, SCHEMA: SCHEMA, terms: terms, counts: counts, allowed: allowed, grammarChosen: grammarChosen,
+    LIMITS: LIMITS, GRAMMAR_MAX: GRAMMAR_MAX, GRAMMAR_TOP_N: GRAMMAR_TOP_N, grammarPresented: grammarPresented, hasGrammar: hasGrammar, grammarIds: grammarIds, normalizeGrammar: normalizeGrammar, grammarDecision: grammarDecision, grammarBlocked: grammarBlocked, hasGrammarSpec: hasGrammarSpec, chooseGrammar: chooseGrammar, chooseGrammarNone: chooseGrammarNone, choicesOf: choicesOf, grammarStatus: grammarStatus, SCHEMA: SCHEMA, terms: terms, counts: counts, allowed: allowed, grammarChosen: grammarChosen,
     grammarCanToggle: grammarCanToggle, setChoice: setChoice, isExcluded: isExcluded, setExcluded: setExcluded, excludedTerms: excludedTerms, setGrammar: setGrammar, newState: newState, stateKey: stateKey, summary: summary,
     buildText: buildText, buildStructured: buildStructured, buildChatGptUrl: buildChatGptUrl, buildCopyText: buildCopyText, buildReadable: buildReadable, normalizeComment: normalizeComment, COMMENT_NONE_WORDS: COMMENT_NONE_WORDS, sha256Hex: sha256Hex, makeCode: makeCode, PREFACE: PREFACE, URL_MAX: URL_MAX, bodyView: bodyView, glossOf: glossOf, reasonOf: reasonOf, difficultyOf: difficultyOf, sourceLabelOf: sourceLabelOf, DIFF_LABEL: DIFF_LABEL, occurrenceOf: occurrenceOf, glossAlarmOf: glossAlarmOf, glossAlarmPage: glossAlarmPage, glossAlarmNote: glossAlarmNote, GA_UNCHECKED_LABEL: GA_UNCHECKED_LABEL, occurrencePage: occurrencePage, hasOccurrence: hasOccurrence, OCC_LABEL: OCC_LABEL, itemRecord: itemRecord, candIdOf: candIdOf, kindOf: kindOf, shaInfo: shaInfo, grammarRecord: grammarRecord, GLOSS_LABEL: GLOSS_LABEL,
     validateArticle: validateArticle, validateIndex: validateIndex,

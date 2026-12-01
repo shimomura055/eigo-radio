@@ -37,7 +37,7 @@ a.chip{display:flex;align-items:center;justify-content:center;text-decoration:no
 <div class="restrow" id="restRow" hidden><button id="selRest">残りをすべて選択（③本文意味表示へ）</button><span class="hint" id="restHint"></span></div>
 <div class="hint" id="occHint" hidden></div><div class="hint" id="gaHint" hidden></div><div id="candPhrase"></div><div class="cbox" id="boxPhrase" hidden><label for="commentPhrase">フレーズ選定へのコメント（任意）</label><textarea id="commentPhrase" placeholder="例：このフレーズの日本語訳を自然にしてください。"></textarea></div>
 <div id="candWord"></div><div class="cbox" id="boxWord" hidden><label for="commentWord">単語選定へのコメント（任意）</label><textarea id="commentWord" placeholder="例：別の上級単語も探してください。"></textarea></div>
-<h2>文法解説（Top 1・Top 2から1件、または適切な候補なし） <span class="muted" id="grammarCount"></span></h2><div class="notice" id="grammarNotice" hidden></div><div id="grammars"></div>
+<h2 id="grammarTitle">文法解説（Top 1・Top 2から1件、または適切な候補なし） <span class="muted" id="grammarCount"></span></h2><div class="notice" id="grammarNotice" hidden></div><div id="grammars"></div>
 <h2 id="commentTitle">自由コメント・追加指示</h2><textarea id="comment" placeholder="例：snatch の説明を修正。別の上級単語を2件追加探索してください。"></textarea>
 <div class="donebox" id="doneBox" hidden><div class="state" id="doneState"></div><ul id="doneErr"></ul><button class="primary" id="doneBtn"></button></div>
 <div class="actions"><button class="primary" id="send">ChatGPTへ送信</button><button id="copy">選定結果をコピー</button></div><div class="sendhelp" id="sendHelp"><strong>ChatGPTへ送信</strong>：選定結果をコピーし、ChatGPTを開きます（入力欄に内容が入っていればそのまま送信、空ならCtrl+V / ⌘V で貼り付けて送信）。<br><strong>選定結果をコピー</strong>：コピーだけ行います。ChatGPTから返ってきたコードブロックは、そのままClaudeへ貼り付けてください（JSONの編集は不要です）。<br>Claude・Productionへの自動反映はありません。</div><div id="status" class="warning" role="status"></div><textarea id="fallback" readonly hidden aria-label="コピー用テキスト（手動コピー）"></textarea>
@@ -131,7 +131,7 @@ function render(){try{aiPrep()}catch(e){}
   if(d&&((d.source&&d.source.note_ja)||dw)){src.hidden=false;src.textContent=((d.source&&d.source.note_ja)||'')+(d.shortfall_note_ja?'　［候補数: '+d.shortfall_note_ja+'］':'')+(dw?'　'+dw:'')}else{src.hidden=true}
   if(!d){
     $('stats').innerHTML='';$('miniStats').innerHTML='';$('kpWarn').textContent='';$('candPhrase').innerHTML='<p class="muted">この記事枠の候補は未登録です。</p>';$('candWord').innerHTML='';
-    $('grammarCount').textContent='';$('grammars').innerHTML='';$('grammarNotice').hidden=true;$('comment').value=st.comment||'';$('commentPhrase').value='';$('commentWord').value='';refreshAll();return;
+    $('grammarCount').textContent='';$('grammars').innerHTML='';$('grammarNotice').hidden=true;$('grammarTitle').hidden=true;$('comment').value=st.comment||'';$('commentPhrase').value='';$('commentWord').value='';refreshAll();return;
   }
   var tl=FL.terms(d),ch=FL.choicesOf(d,st),c=FL.counts(ch,tl),tot=c[0]+c[1]+c[2],conf=!!d.kp_confirmed;
   var gids=FL.grammarIds(d);
@@ -202,9 +202,12 @@ function render(){try{aiPrep()}catch(e){}
   var gpres=FL.grammarPresented(d);
   $('grammarCount').textContent=gdec==='selected'?'1/1（選択済み）':gdec==='none'?'0件を選択済み':gdec==='undecided'?'未決定':'';
   var gn=$('grammarNotice');
+  var gOn=FL.hasGrammar(d);   /* 文法解説は廃止済み(GRAMMAR-EXPLANATION-ABOLITION-01)。文法候補doc由来のデータ(grammar候補あり/grammar_spec)の旧run・Y系だけ欄を出す */
   if(!gpres.length){gn.hidden=false;gn.textContent=d.grammar_note_ja||'文法候補なし'}
   else if(d.is_ui_check_dummy){gn.hidden=false;gn.textContent='この文法はUI動作確認用の仮データです。正式記事の文法解説ではありません。'}
   else{gn.hidden=false;gn.textContent='AI評価の上位2件（Top 1・Top 2）だけを表示しています（3位以降は表示しません）。1件選ぶか、適切な候補がなければ「適切な候補なし（0件）」を選んでください。2件同時には選べません。'+(FL.hasGrammarSpec(d)&&gdec==='undecided'?'　※未決定のままでは送信・コピー'+(BS?'・Done':'')+'できません。':'')}
+  if(!gOn){gn.hidden=true}
+  $('grammarTitle').hidden=!gOn;$('grammars').hidden=!gOn;
   $('grammars').innerHTML=gpres.length?gpres.map(function(g){var on=!!(st.grammar||{})[g.id];
     return '<div class="grammar '+(on?'selected':'')+'"><label><input type="radio" name="gram" data-grammar="'+esc(g.id)+'" '+(on?'checked':'')+'> <span class="rank">'+(g.rank!=null?'Top '+g.display_rank:'候補'+g.display_rank)+'</span><strong>'+esc(g.title)+'</strong></label><p>'+esc(g.body)+'</p>'+(g.example?'<div class="sample">'+esc(g.example)+'</div>':'')+'</div>'}).join('')+
     '<div class="grammar gnone '+(gdec==='none'?'selected':'')+'"><label><input type="radio" name="gram" data-grammar-none="1" '+(gdec==='none'?'checked':'')+'> <strong>適切な候補なし（0件）</strong></label><p class="muted">上のどの文法も追加しません。この選択は「0件で確定」を意味します。</p></div>':'';
