@@ -185,6 +185,7 @@
   }
   function mergeAcc(text, acc) { var out = [], cur = null, prevEnd = -1; acc.forEach(function (r) { if (cur && /^\s*$/.test(text.slice(prevEnd, r[0]))) cur[1] = r[1]; else { cur = [r[0], r[1]]; out.push(cur); } prevEnd = r[1]; }); return out; }
   function forms(w) {
+    if (w === 'a' || w === 'an') return ['a', 'an'];   // rev01-zf AN1: 冠詞a/anは互いに一致(次の語の音で変わる。give someone an opening <-> gives scammers a useful opening)
     if (IRR[w]) {   // 不規則動詞: 原形・過去形・過去分詞に加え、3単現(-s/-es)・-ing形(語尾e脱落・子音重ね)も候補にする
       var ex = IRR[w].slice();
       IRR[w].forEach(function (x) {
