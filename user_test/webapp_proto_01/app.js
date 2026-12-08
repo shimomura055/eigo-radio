@@ -345,7 +345,7 @@
     }, gaps[st.n]);
   }
   function ensureArt(slug, o) {   // 真値は article.json。sync_*.json は article の sha を ?v= に付けて取得し、組として検証する(上記)。o.use=記事を開く/再生する時の差替え確認
-    if (ARTP[slug]) { if (o && o.use && ART[slug]) { var p0 = ARTP[slug]; return refreshArt(slug, o.rel).then(function () { return ART[slug] || p0; }); } return ARTP[slug]; }
+    if (ARTP[slug]) { if (!NATIVE_ART && o && o.use && ART[slug]) { var p0 = ARTP[slug]; return refreshArt(slug, o.rel).then(function () { return ART[slug] || p0; }); } return ARTP[slug]; }
     var base = '../' + slug + '/enduser/data/', it = itemForReview(slug);
     ARTCS[slug] = it && it.article_sha256;
     if (NATIVE_ART) {   // 従来経路(adapterが版・組を管理する)
@@ -1256,7 +1256,7 @@
   }
   function enterPlayer(slug) {
     if (!item(slug)) return;   // W13 ②: 「記事が見つかりません」表示のページは記事データを取得・描画しない(review_only行の縮約データをプレイヤーに載せない)
-    ensureArt(slug, { use: true }).then(function () { if (route.name === 'player' && route.arg === slug) { reconcileAudio(slug); renderContent(); updatePlayerUI(); } })   // 委任_11: 取得が遅れて開けた時も、暫定(catalog)の音声を組の音声へ揃える(同じ版なら何もしない)
+    ensureArt(slug, { use: true }).then(function () { if (route.name === 'player' && route.arg === slug) { if (!NATIVE_ART) reconcileAudio(slug); renderContent(); updatePlayerUI(); } })   // 委任_11: 取得が遅れて開けた時も、暫定(catalog)の音声を組の音声へ揃える(同じ版なら何もしない)
       .catch(function (e) { if (route.name !== 'player' || route.arg !== slug) return; var c = $('pcontent'); if (c) c.innerHTML = '<div class="empty">読み込みエラー: ' + esc(e.message) + '</div>'; });   // 委任_14 R2: 遅れて失敗しても、今の画面が別記事なら書き換えない
     if (ART[slug]) { renderContent(); }
     updatePlayerUI();
