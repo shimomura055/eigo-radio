@@ -126,8 +126,12 @@
 
   /* ---------- サムネ(画像が無い記事は代替グラデ) ---------- */
   function thumbUrl(it) {   // ECUI C-DEV2: サムネは catalog_auto の article.thumbnail(公開dir enduser/ の画像)。無ければ代替グラデ(プレースホルダ)
-    var t = it && it.thumbnail; if (!t || !t.file) return '';
+    var vi = it && VINFO[it.slug], t = (vi && vi.dv && vi.dv.thumb) || (it && it.thumbnail); if (!t || !t.file) return '';   /* U2 K4: data_v.thumbnail(新名file)を優先。無ければ従来 */
     return new URL('../' + it.slug + '/enduser/' + t.file + (t.sha256 ? '?v=' + String(t.sha256).slice(0, 12) : ''), location.href).href;
+  }
+  function cardSec(it, lv) {   // U2 K1: カード分数は data_v の total_sec(版の実長)から。無い/0は従来のtop-level値
+    var vi = VINFO[it.slug], dl = vi && vi.dv && vi.dv.levels && vi.dv.levels[lv];
+    return (dl && dl.total > 0) ? dl.total : it.levels[lv].total_sec;
   }
   function thumbHtml(it, dur) {
     var h = 0; for (var i = 0; i < it.slug.length; i++) h = (h * 31 + it.slug.charCodeAt(i)) % 360;
@@ -135,7 +139,7 @@
     var u = thumbUrl(it);
     return '<div class="thumb" style="background:linear-gradient(135deg,hsl(' + h + ',72%,48%),hsl(' + (h + 14) + ',68%,20%))"><span class="fam">' + esc(it.family) + '</span>' + (it.approved === true || it.legacy === true ? '' : '<span class="k">仮</span>') +
       (u ? '<img src="' + u + '" alt="" loading="lazy" style="position:absolute;inset:0">' : '') +
-      (dur ? '<span class="dur">' + Math.round(it.levels[ST.level].total_sec / 60) + '分</span>' : '') + '</div>';
+      (dur ? '<span class="dur">' + Math.round(cardSec(it, ST.level) / 60) + '分</span>' : '') + '</div>';
   }
   document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.closest('.thumb')) t.remove(); }, true);
 
@@ -189,7 +193,11 @@
     if (!d || typeof d !== 'object' || Array.isArray(d) || d.v !== 1) return null;
     var s = String(d.article_sha256 || ''); if (!/^[0-9a-f]{64}$/.test(s)) return null;
     var lv = {}; if (d.levels && typeof d.levels === 'object') ['std', 'adv'].forEach(function (k) { var x = d.levels[k]; if (x && typeof x.main === 'string' && x.main) lv[k] = { main: x.main, total: +x.total_sec || 0 }; });
-    return { sha: s, levels: lv };
+    var out = { sha: s, levels: lv };
+    if (d.page === true) out.page = true;   /* U2 M-4: page/thumbnailは表示用の任意key。型不正はそのkeyだけ無視し、版決定(sha/levels)を巻き込まない */
+    var t = d.thumbnail;
+    if (t && typeof t === 'object' && !Array.isArray(t) && typeof t.file === 'string' && /^[A-Za-z0-9._-]+$/.test(t.file) && /^[0-9a-f]{64}$/.test(String(t.sha256 || ''))) out.thumb = { file: t.file, sha256: t.sha256 };
+    return out;
   }
   function catRow(c, slug) {   // freshCatShaと同じ走査(一覧・一覧除外・復習専用のどの行でも。最初の一致)
     var row = null; if (c && typeof c === 'object') Object.keys(c).forEach(function (k) { if (Array.isArray(c[k])) c[k].forEach(function (x) { if (!row && x && x.slug === slug && (x.article_sha256 || x.data_v)) row = x; }); }); return row;
@@ -356,7 +364,7 @@
             var art = JSON.parse(new TextDecoder('utf-8').decode(buf));
             var d = { art: art, sha: hex, sync: { std: normSync(sy[0]), adv: normSync(sy[1]) }, jaBy: { std: jaIndex(art.levels.std), adv: jaIndex(art.levels.adv) } };
             ART[slug] = d;
-            if (hex && it && it.article_sha256 && hex !== it.article_sha256) { ST.warn.push(slug); if (DEV) toast('元データが更新されています(' + slug + ')。同期のずれに注意'); else { try { console.warn('WUL article data differs from catalog (non-DEV: not shown to user)', slug); } catch (e) { } } }
+            if (hex && it && it.article_sha256 && hex !== it.article_sha256 && !(VINFO[slug] && VINFO[slug].dv)) { ST.warn.push(slug);   /* U2 K2: data_v版の記事は版別が正=旧top-level shaとの差は警告しない */ if (DEV) toast('元データが更新されています(' + slug + ')。同期のずれに注意'); else { try { console.warn('WUL article data differs from catalog (non-DEV: not shown to user)', slug); } catch (e) { } } }
             return d;
           });
         });
@@ -841,8 +849,21 @@
       modeSegHtml('modeseg') +
       '<div class="fsrow" id="fsrow"><button type="button" class="fsbtn" id="fsbtn" data-fromstart aria-label="この記事を始めから聞く">&#9654; 始めから聞く</button></div>' + dlSlotHtml(slug) +
       '<div id="pcontent"><div class="empty">読み込み中…</div></div>' +
-      '<a class="fullink" href="../' + slug + '/enduser/index.html?lv=' + ST.level + '" target="_blank" rel="noopener">既存の完全版ページを開く &#8250;</a>' +
+      fullLinkHtml(slug) +
       '<div class="backbottom"><button type="button" class="iconbtn backbtn big" data-back id="backbottom" aria-label="' + esc(backInfo().label) + '"><span class="ba" aria-hidden="true">&#8249;</span><span class="bl">' + esc(backInfo().label) + '</span></button></div>';
+  }
+  var NATIVE_LINK_ABS_OK = false;   /* U2 M-3: native(Capacitor)の完全版リンクの開き先をシミュレータ/エミュレータで未確認=既定は隠す。確認できたらtrue(pagesBaseで絶対化) */
+  function pagesBaseOf() { return (window.EIGO_HOST_CONFIG && window.EIGO_HOST_CONFIG.pagesBase) || location.href; }
+  function fullLinkHtml(slug) {   // U2 K3: 旧版と新版が分かれた記事(data_v.sha!=top-level sha)は、版別ページ(page:true)が出るまで隠す
+    var vi = VINFO[slug], dv = vi && vi.dv, lv = ST.level, rel;
+    var split = !!(dv && vi.sha && dv.sha !== vi.sha);
+    if (split && dv.page !== true) return '';
+    rel = (dv && dv.page === true) ? '../' + slug + '/enduser/v/' + dv.sha.slice(0, 16) + '/index.html?lv=' + lv : '../' + slug + '/enduser/index.html?lv=' + lv;
+    if (NATIVE_ART) {
+      if (!NATIVE_LINK_ABS_OK) return '';
+      try { rel = new URL(rel, pagesBaseOf()).href; } catch (e) { return ''; }
+    }
+    return '<a class="fullink" href="' + esc(rel) + '" target="_blank" rel="noopener">既存の完全版ページを開く &#8250;</a>';
   }
   function sentHtml(p) {
     return (p.paragraphs || []).map(function (para) {
