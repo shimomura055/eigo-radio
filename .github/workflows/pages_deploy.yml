@@ -1,8 +1,11 @@
 # Publishes the repository root to GitHub Pages (same content as the default pages build).
+# deploy-pages caps its own polling at 10 minutes; the job-level timeout below is the outer limit.
 # Pinned actions; upload-pages-artifact v3 keeps dotfiles such as .nojekyll.
 name: pages-deploy
 on:
   workflow_dispatch: {}
+  push:
+    branches: [main]
 permissions:
   contents: read
   pages: write
@@ -32,5 +35,5 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         with:
-          timeout: 3600000
+          timeout: 600000
           error_count: 20
