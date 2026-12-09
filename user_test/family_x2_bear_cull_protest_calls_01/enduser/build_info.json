@@ -3,7 +3,7 @@
   "id": "web",
   "family": "X2",
   "asset_build": "rev01-zg",
-  "dev_index_sha256": "ff62be5d08bca392f664ad2a9ef417c6757634b6ce1193bc10793e29e667de96",
+  "dev_index_sha256": "a5095e38764e25f16d33f7c73f1c0ca6a6c3913f932d55b5fde91a57060fe1ae",
   "audio_sha256": {
     "audio/adv_00.mp3": "d7c719b04d39de2a47b608e5016e9f8a516c52193f25970aa76583bc3037e21c",
     "audio/adv_01.mp3": "d546974e95102809e22ea6e708e79e89c3178436be095506fa727ab49e843dba",
@@ -19,10 +19,8 @@
     "audio/adv_11.mp3": "700dcfc34569083088586cc509d078555dc587c9895732f2f914eae3664b7d1c",
     "audio/adv_12.mp3": "dfef3878766a128614c14e1179f721ba7738600dbc74d36c307c17603a3ef722",
     "audio/bear_cull_protest_calls_advanced.mp3": "bae32aaaceda60b4182ffad6684160bd69a8370d5937c5fd78afc0b67f94f312",
-    "audio/bear_cull_protest_calls_standard.mp3": "465f5fe18eb525427134c33e7396329f888f91cb5f4495c3f7ab73db4dd27b25",
     "audio/std_00.mp3": "553c8fe033a22a01599dbf4bba7d224b8fa5fc517c36215ee9ed6b725c4f3234",
     "audio/std_01.mp3": "ef1a33a6fc326a99d4a2aa489c135aaf8532d4c3e242adb8373ef4505bea3465",
-    "audio/std_02.mp3": "7b77f809785877e47bee7cf561a4c11e15a65780658c9184d721cb6ee1ac72c9",
     "audio/std_03.mp3": "9dffe31a072302df93453ef85bdf3df9f4dedecd0a300048357d9182de518aa5",
     "audio/std_04.mp3": "2ff75ccddc582cb1615f0e24fd1dacd57fb8e649140b63a2823fb31723630887",
     "audio/std_05.mp3": "fec235ffaa4ff8c0dc6a204a64605b42ab771cefa7e232b91cba9ddedf3c6712",
@@ -33,7 +31,9 @@
     "audio/std_10.mp3": "1b93f48ca63a0ba3813e76d86435897c622ca31d719e90586189cef27000d880",
     "audio/std_11.mp3": "ff12cf39eb8795a7cac0af601cac91183f23ba95ee95d9914d7761615b675991",
     "audio/std_12.mp3": "fff56984f28bce8a137005ddb46c49a3e2e16e22e02dedc88255332b21ee675e",
-    "audio/std_13.mp3": "03ff2f6b81029f42d2e90fd72e8b92126f59731f43b434b98a49764c93814ee2"
+    "audio/std_13.mp3": "03ff2f6b81029f42d2e90fd72e8b92126f59731f43b434b98a49764c93814ee2",
+    "audio/tf20261209/bear_cull_protest_calls_standard_tf1.mp3": "ec653f01d902bd197d91fe10754b86864088f5ba262c5b8c907518c74e116e9d",
+    "audio/tf20261209/std_02_tf1.mp3": "95610ad21b77c5d92e732c2b84bc524d7c8e32da06ec265ca86ccda62e3bb13c"
   },
   "assets": {
     "index.html": "7db18797efbdc998cee3c304658955e69155db4e36d7010b2856dac8e700e2b4",
@@ -41,8 +41,8 @@
     "style.css": "8473b3ff66ad2b41968245e93770d84930961b757ea7fcab2ae11198b3cdd3a3"
   },
   "files": {
-    "data/article.json": "19fe2d4fa7afecf29d9cce4b4f1b7fa839fbb68e730a8798a86092a4ab1ca6df",
-    "data/sync_std.json": "24d2b7c961ab9b25dd14bab1d9d470f6d288ed683175d95db9e08912cc8f2abf",
+    "data/article.json": "515cef3daf2ffd3bfef8ae5dc9cc9aa6fc5bb7768ac6a2b39bb7049d2eb05e50",
+    "data/sync_std.json": "9f231dd57e3b1e6e14354a2fc7f3de06485cfa2814003e3b433c15d006c7cafa",
     "data/sync_adv.json": "2ea12909216a0658efdb927edf72c895785d2cc6971709751307566d5b9c5ea0",
     "index.html": "7db18797efbdc998cee3c304658955e69155db4e36d7010b2856dac8e700e2b4",
     "app.js": "676e341dd036826b7cc2a1e9a45f4d198081022850b1d942a45ae955ba368f05",
@@ -67,11 +67,11 @@
         "languages": "ja if CJK else en (kp window: en)"
       },
       "gate_status": "PASS",
-      "source_sha256": "1334e7f9149ed840969cf906ba5606e1ac5a9421a1bbc701b4a1fc8db6346cf1",
+      "source_sha256": "d971748f4a47cf0338a678fc13536a736372bd40317eb349fc9cd4913511295c",
       "rows": 10,
-      "sentences": 60,
-      "min_row_ratio": 0.8571,
-      "low_conf_rows": 1
+      "sentences": 61,
+      "min_row_ratio": 0.8857,
+      "low_conf_rows": 2
     },
     "adv": {
       "engine": "faster-whisper",
@@ -91,7 +91,7 @@
         "languages": "ja if CJK else en (kp window: en)"
       },
       "gate_status": "PASS",
-      "source_sha256": "740a9782d67dcb7ab4e4f4a6f2e4ac713841e9eac147c3d07fb2c4ebd12d244e",
+      "source_sha256": "3c118c3074c0f9c0e1f8bac99f7189972331e4388fd10a2e2135aa21e15942c9",
       "rows": 9,
       "sentences": 50,
       "min_row_ratio": 0.9333,
@@ -150,7 +150,7 @@
   },
   "ja_manuscript": null,
   "warnings": [
-    "std: 低信頼度境界を持つ行 1件(記録のみ)",
+    "std: 低信頼度境界を持つ行 2件(記録のみ)",
     "adv: 低信頼度境界を持つ行 1件(記録のみ)"
   ],
   "link_targets": {
@@ -390,12 +390,12 @@
   },
   "thumbnail": {
     "file": "thumb.png",
-    "sha256": "431303e782c58468632b130f9ee441f7cf72431defd1f6f1d9b0d4f8c0218121",
+    "sha256": "0b87ac46db971306cec3c34347a058f2f4f1dc3071d9f9276a87f2276c4d00f6",
     "w": 256,
     "h": 256,
     "title_en": "After a Bear Was Killed, Can People and Bears Both Be Safe?",
-    "title_ja": "クマを駆除したら市役所に抗議電話1700件、どう考える？",
-    "input_sha256": "dc6ebc42549767035e583566d9b719d38c5ebc39b1bb96c58c15943f59072cd3",
+    "title_ja": "クマを駆除したら、市役所に約230件の電話。多くは抗議、どう考える？",
+    "input_sha256": "cfeba3ef91341db463d2dcd7d5a32202689863de451d368c1cbb493f14d4b057",
     "model": "gpt-image-2",
     "quality": "low",
     "size": "1024x1024",
@@ -407,7 +407,7 @@
     "parts": {
       "std": {
         "std_06": {
-          "en_sha256": "cb10fbc378c26c8eb4a24388c921ce1d64b86112f4c5aad3db5907dd818e9b2f",
+          "en_sha256": "87231659c51af6e74dc00a81fc878c99a3b048d2c1a9de5b060098fc3b5fe83c",
           "ja_sha256": "b75bf6ec30b629de18db37c5b81ee9563c777067a4c5bd34a7729b80ca954cf3",
           "sentences": 15,
           "context_applied": false,
@@ -416,7 +416,7 @@
           "context_paragraphs": 10
         },
         "std_08": {
-          "en_sha256": "3466453f7b0ad6cfe8d745daf0d757a2d10d015f38b0c7244514192699a7c460",
+          "en_sha256": "5b8658248d808967078c95534554eeb6d301dc8f595855a5d5eeab2b16842f2b",
           "ja_sha256": "590cd469779e8f4b08dbdf73b4386475ed4333621b3f2737290aeadb9b1e705d",
           "sentences": 16,
           "context_applied": false,
@@ -425,7 +425,7 @@
           "context_paragraphs": 10
         },
         "std_10": {
-          "en_sha256": "704f0f68814f1f07fb1ab849d694d9e3947f4a66bc5a05ac3216eb951fcd271f",
+          "en_sha256": "931111b49d2b36e0db923f8fa6a865ade2eaf675943363a11eb74b82df3e5467",
           "ja_sha256": "8e5edbbb518c22eb962d728165c778ec1a4711b657179c7dcce4b9a8be3b0b8a",
           "sentences": 16,
           "context_applied": false,
@@ -434,7 +434,7 @@
           "context_paragraphs": 12
         },
         "std_12": {
-          "en_sha256": "ccf189018614f9d1e94fa54b23d3dd421b2e4c494f5d8f35298748f4c52531c4",
+          "en_sha256": "0ef06fc8cb6e27219d624dcdab3ccf77e74a4de1badb5a48a91626ccbaf3b9d1",
           "ja_sha256": "0a4a9c46e6aee512146d43e06375d6d68fb2e29058277ee5aaa8405e8d4af676",
           "sentences": 2,
           "context_applied": false,
@@ -596,10 +596,10 @@
     },
     "input_sha256": {
       "std": {
-        "std_06": "d3bcc2980024cd649c625ef90c87b7a5730904f13a67272eac29aea89c25dbd8",
-        "std_08": "db39c3d6f4e1777f4d678652618acbec8d99cc79149668f22f51e86dcc5e374a",
-        "std_10": "f8fa310d8e3b0695a9e3400070b78d07e0f40e9c2f85c90830d15bc1c695e9fe",
-        "std_12": "5e1c12a6bf8ec261ac6c9e3377d65bb6d4f4aaf9d948e8e46ead9d1280fad46c"
+        "std_06": "988b3d6999c4ad9fa2c5a87619cd46f5b6852dfed28a1bf49c87ee51849c68c7",
+        "std_08": "1cb7d298e447361e78a3b0b8e72c51383a90d8b94447c1ae92653a367de43a04",
+        "std_10": "bbcecda6f5104840f4b773717ad6d2af884ac41dca70e1e71790abddf125c6ba",
+        "std_12": "543a4ef7602b575a7ec1d2f740bb33a70730e543210e3d82aa9163c1b9fef8a8"
       },
       "adv": {
         "adv_03": "bbb7f634e1613cb57df6a610219342e466d23d78262c826d0551bfa83058972d",
@@ -623,11 +623,11 @@
     "std": {
       "rows_checked": 14,
       "rows_skipped_silent": 0,
-      "max_abs_lag_s": 0.0,
-      "min_corr": 0.99807,
-      "episode_dur_s": 260.57,
-      "timeline_total_s": 260.529,
-      "length_diff_s": 0.041,
+      "max_abs_lag_s": 0.0001,
+      "min_corr": 0.99809,
+      "episode_dur_s": 262.82,
+      "timeline_total_s": 262.795,
+      "length_diff_s": 0.025,
       "length_basis": "run_timeline",
       "bandlimit_hz": 4000,
       "corr_min": 0.985
