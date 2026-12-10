@@ -1,0 +1,212 @@
+<!doctype html><html lang="ja"><head><meta name="robots" content="noindex,nofollow"><meta name="eigo-radio-dev-page" content="v1" data-purpose="trial_compare"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文間ポーズ比較(Trial) ぼったくりMC案</title><style>
+:root{--bg:#fafaf7;--ink:#222;--mut:#666;--cur:#555;--b450:#0a6;--b550:#06c;--warn:#b30;}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);padding:0 12px 80px;max-width:860px;margin:0 auto}
+h1{font-size:1.25rem;margin:14px 0 6px}h2{font-size:1.15rem;margin:28px 0 8px;border-left:6px solid #333;padding-left:8px}h3{font-size:1rem;margin:14px 0 4px}
+.banner{background:#fff3cd;border:2px solid #e0a800;padding:10px 12px;border-radius:8px;font-weight:bold;margin:10px 0}
+.note{color:var(--mut);font-size:.9rem}.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px 12px;margin:10px 0}
+.card.flag{border:3px solid var(--warn)}.flagtag{display:inline-block;background:var(--warn);color:#fff;border-radius:4px;padding:1px 8px;font-size:.85rem;margin-bottom:4px}
+.sent.ctx{opacity:.65;font-size:.92rem}.gapmark{text-align:center;color:var(--warn);font-size:.85rem;font-weight:bold;margin:2px 0}.sent{margin:4px 0;padding:4px 8px;border-left:4px solid #bbb;background:#f6f6f2}.sent.n{border-color:#888}
+table.ms{border-collapse:collapse;margin:6px 0;font-size:.95rem}table.ms td,table.ms th{border:1px solid #ccc;padding:3px 10px;text-align:center}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}button{font:inherit;min-height:48px;min-width:96px;padding:6px 14px;border-radius:10px;border:2px solid #444;background:#fff;color:#222;cursor:pointer}
+button.cur{border-color:var(--cur)}button.b450{border-color:var(--b450)}button.b550{border-color:var(--b550)}button.seq{background:#222;color:#fff}
+button.playing{background:#ffe08a;font-weight:bold}.story p{margin:.5em 0}.story p.seamhead{border-top:3px dashed var(--warn);padding-top:4px}
+.story p.seamhead::before{content:"▼ ここが分割生成のつなぎ目";display:block;color:var(--warn);font-size:.8rem;font-weight:bold}
+audio{width:100%;margin:4px 0}.vlabel{font-weight:bold;margin-top:8px}.ver{display:grid;grid-template-columns:1fr;gap:2px}
+details{margin:8px 0}summary{cursor:pointer;min-height:40px}
+</style></head><body><div id="eigo-radio-dev-banner" style="background:#fff3cd;border:1px solid #e0c36a;padding:6px 10px;font-size:.85rem;margin:0 0 6px;color:#222">開発・Trial用ページです(Production判断用ではありません)</div>
+<h1>文間ポーズ 比較試聴(Trial): ぼったくりMC案</h1>
+<div class="banner">Trial・未採用・公開中の音声は変更していません。ここの音声は、公開中の音声の「分割生成のつなぎ目」だけに無音を足した試作です(発話そのものは1サンプルも変えていません)。</div>
+<p class="note">3つを聴き比べて、「自然に感じる最も短いつなぎ目」を教えてください。 現行=今の公開音声そのもの / 下限450ms=つなぎ目の無音の合計が450msに満たない所だけ450msへ / 下限550ms=同じく550msへ(すでに長い所は変更なし)。無音の長さは「前の文の最後の音〜次の文の最初の音の間」の実測値(-40dB基準・誤差±5ms程度)。ボタンを押すと、前の文の頭から次の文の終わりまでを再生します。</p>
+<h2 id="std">Standard</h2>
+<p><b>指摘箇所(ぼったくりMC案 Standard): 「Seeing it clearly was another matter.」→「Even powder used to…」(Part 2・段落境界かつTTS分割結合の継ぎ目)</b></p>
+<div class="card flag" id="seam_std_1">
+<div class="flagtag">指摘箇所</div>
+<div class="note">Full Story Part 2・継ぎ目 2(再生位置 現行 1:58.6)</div>
+<div class="sent ctx">前後の文脈: So the information was there.</div>
+<div class="sent main">前の文: Seeing it clearly was another matter.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: Even powder used to change the taste of the food counted as an order.</div>
+<div class="sent n ctx">前後の文脈: Think about that for a moment.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>235</td><td>450</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="std_cur" data-s="118.614" data-e="130.894">現行<br><span class="note">235ms・12秒</span></button>
+<button class="one b450" data-aid="std_450" data-s="118.839" data-e="131.334">下限450ms<br><span class="note">450ms・12秒</span></button>
+<button class="one b550" data-aid="std_550" data-s="118.939" data-e="131.534">下限550ms<br><span class="note">550ms・13秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<div class="card" id="seam_std_0">
+<div class="note">Full Story Part 1・継ぎ目 1(再生位置 現行 0:44.3)</div>
+<div class="sent ctx">前後の文脈: But the biggest surprise was not the price.</div>
+<div class="sent main">前の文: It was how the person making the bill felt.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: The Japanese website Daily Portal Z shared this story.</div>
+<div class="sent n ctx">前後の文脈: Writer Mugiko Karasawa opened a small restaurant for a project and invited a guest named Ishii.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>225</td><td>450</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="std_cur" data-s="44.324" data-e="62.114">現行<br><span class="note">225ms・18秒</span></button>
+<button class="one b450" data-aid="std_450" data-s="44.324" data-e="62.339">下限450ms<br><span class="note">450ms・18秒</span></button>
+<button class="one b550" data-aid="std_550" data-s="44.324" data-e="62.439">下限550ms<br><span class="note">550ms・18秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<div class="card" id="seam_std_2">
+<div class="note">Full Story Part 3・継ぎ目 3(再生位置 現行 3:09.7)</div>
+<div class="sent ctx">前後の文脈: That does not tell us how every dishonest restaurant owner thinks.</div>
+<div class="sent main">前の文: It tells us what one writer noticed in one project.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: Still, the change is striking.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>245</td><td>450</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="std_cur" data-s="189.663" data-e="201.713">現行<br><span class="note">245ms・12秒</span></button>
+<button class="one b450" data-aid="std_450" data-s="190.103" data-e="202.358">下限450ms<br><span class="note">450ms・12秒</span></button>
+<button class="one b550" data-aid="std_550" data-s="190.303" data-e="202.658">下限550ms<br><span class="note">550ms・12秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<h3>参考: 「長い側」の判断材料(加工なし・同じ記事の現行音声)</h3>
+<div class="card"><div class="note">標準的な段落境界(継ぎ目ではない)(加工なし・現行音声)</div><div class="sent ctx">前後の文脈: Some service.</div>
+<div class="sent main">前の文: A little powder to change the taste of your food.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: How much could those things cost?</div>
+<div class="sent n ctx">前後の文脈: In one unusual project, the final bill was 32,010 yen.</div><div>文間の無音(実測・-40dB): <b>580ms</b></div><div class="btns"><button class="one cur" data-aid="std_cur" data-s="30.214" data-e="44.384">現行を聴く<br><span class="note">580ms・14秒</span></button><button class="stop">停止</button></div></div>
+<div class="card"><div class="note">標準的な段落境界(継ぎ目ではない)(加工なし・現行音声)</div><div class="sent ctx">前後の文脈: We often hear how people feel when they get a terrible bill.</div>
+<div class="sent main">前の文: This project asked a different question.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: What happens when you stand on the other side of the counter?</div><div>文間の無音(実測・-40dB): <b>630ms</b></div><div class="btns"><button class="one cur" data-aid="std_cur" data-s="69.584" data-e="80.734">現行を聴く<br><span class="note">630ms・11秒</span></button><button class="stop">停止</button></div></div>
+<div class="card"><div class="note">最も長い文間(story部分)(加工なし・現行音声)</div><div class="sent ctx">前後の文脈: The choice was something smaller than one huge, shocking price: extra charges for things like the seat and service.</div>
+<div class="sent ctx">前後の文脈: A little here.</div>
+<div class="sent main">前の文: A little there.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: Karasawa put up a sign listing the extra charges.</div>
+<div class="sent n ctx">前後の文脈: But it was in a place that was hard to see from the counter.</div><div>文間の無音(実測・-40dB): <b>880ms</b></div><div class="btns"><button class="one cur" data-aid="std_cur" data-s="98.864" data-e="118.674">現行を聴く<br><span class="note">880ms・20秒</span></button><button class="stop">停止</button></div></div>
+<h3>全編音声</h3><div class="ver">
+<div class="vlabel">現行(全編)</div><audio controls preload="none" data-aid="std_cur" src="audio/bottakuri_std_cur.mp3"></audio>
+<div class="vlabel">下限450ms(全編)</div><audio controls preload="none" data-aid="std_450" src="audio/bottakuri_std_450.mp3"></audio>
+<div class="vlabel">下限550ms(全編)</div><audio controls preload="none" data-aid="std_550" src="audio/bottakuri_std_550.mp3"></audio>
+</div>
+<details><summary>Standardの本文(分割生成のつなぎ目に印)</summary><div class="story">
+<h3>Full Story Part 1</h3>
+<p>A seat. Some service. A little powder to change the taste of your food.</p>
+<p>How much could those things cost?</p>
+<p>In one unusual project, the final bill was 32,010 yen.</p>
+<p>But the biggest surprise was not the price. It was how the person making the bill felt.</p>
+<p class="seamhead">The Japanese website Daily Portal Z shared this story. Writer Mugiko Karasawa opened a small restaurant for a project and invited a guest named Ishii.</p>
+<p>Ishii did not know about the secret plan: Karasawa was going to charge far too much.</p>
+<p>We often hear how people feel when they get a terrible bill. This project asked a different question.</p>
+<p>What happens when you stand on the other side of the counter?</p>
+<h3>Full Story Part 2</h3>
+<p>Karasawa looked online for ways to overcharge customers.</p>
+<p>The choice was something smaller than one huge, shocking price: extra charges for things like the seat and service.</p>
+<p>A little here. A little there.</p>
+<p>Karasawa put up a sign listing the extra charges. But it was in a place that was hard to see from the counter.</p>
+<p>So the information was there. Seeing it clearly was another matter.</p>
+<p class="seamhead">Even powder used to change the taste of the food counted as an order.</p>
+<p>Think about that for a moment. A guest may see a simple way to enjoy a different taste. The person making the bill sees one more thing to charge for.</p>
+<p>Then came the bill: 32,010 yen.</p>
+<p>And the sign?</p>
+<p>Ishii said the tiny writing looked like a Wi-Fi password.</p>
+<p>The warning about extra costs had looked like a password for the internet.</p>
+<h3>Full Story Part 3</h3>
+<p>Here is the part that makes this more than a funny story about small print.</p>
+<p>Karasawa later said that, by the time the bill was ready, the feeling of guilt was gone.</p>
+<p>The writer also said that unfair charging felt easier after doing it.</p>
+<p>That does not tell us how every dishonest restaurant owner thinks. It tells us what one writer noticed in one project.</p>
+<p class="seamhead">Still, the change is striking.</p>
+<p>The plan began with the clear aim of overcharging someone. Then it became a series of small charges.</p>
+<p>Of course, a seat charge or service charge is not always unfair. The important question is whether the customer understands the price.</p>
+<p>No money changed hands in this project.</p>
+<p>But the central question remained: can doing something unfair make it start to feel normal?</p>
+</div></details>
+<h2 id="adv">Advanced</h2>
+<p class="note">Advancedの分割生成のつなぎ目(ユーザー指摘はStandard。参考として同じ処理を適用)。</p>
+<div class="card" id="seam_adv_0">
+<div class="note">Full Story Part 1・継ぎ目 1(再生位置 現行 0:39.3)</div>
+<div class="sent main">前の文: That question sits at the heart of an experiment on the Japanese website Daily Portal Z.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: Writer Mugiko Karasawa set up a small restaurant for a collaboration and invited Ishii as the guest.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>215</td><td>450</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="adv_cur" data-s="39.299" data-e="51.719">現行<br><span class="note">215ms・12秒</span></button>
+<button class="one b450" data-aid="adv_450" data-s="39.299" data-e="51.954">下限450ms<br><span class="note">450ms・13秒</span></button>
+<button class="one b550" data-aid="adv_550" data-s="39.299" data-e="52.054">下限550ms<br><span class="note">550ms・13秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<div class="card" id="seam_adv_1">
+<div class="note">Full Story Part 2・継ぎ目 2(再生位置 現行 1:33.4)</div>
+<div class="sent ctx">前後の文脈: Getting the customer to notice it was another matter.</div>
+<div class="sent main">前の文: Then came a wonderfully uncomfortable detail: powder used to change the food’s flavor was counted as an order.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: Think about that.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>215</td><td>450</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="adv_cur" data-s="93.423" data-e="105.173">現行<br><span class="note">215ms・12秒</span></button>
+<button class="one b450" data-aid="adv_450" data-s="93.658" data-e="105.643">下限450ms<br><span class="note">450ms・12秒</span></button>
+<button class="one b550" data-aid="adv_550" data-s="93.758" data-e="105.843">下限550ms<br><span class="note">550ms・12秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<div class="card" id="seam_adv_2">
+<div class="note">Full Story Part 3・継ぎ目 3(再生位置 現行 2:35.3)</div>
+<div class="sent main">前の文: It also shows the gap between putting information somewhere and making sure someone understands it.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: To be clear, no money changed hands in this project.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>315</td><td>450</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="adv_cur" data-s="155.293" data-e="165.933">現行<br><span class="note">315ms・11秒</span></button>
+<button class="one b450" data-aid="adv_450" data-s="155.763" data-e="166.518">下限450ms<br><span class="note">450ms・11秒</span></button>
+<button class="one b550" data-aid="adv_550" data-s="155.963" data-e="166.838">下限550ms<br><span class="note">550ms・11秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<h3>全編音声</h3><div class="ver">
+<div class="vlabel">現行(全編)</div><audio controls preload="none" data-aid="adv_cur" src="audio/bottakuri_adv_cur.mp3"></audio>
+<div class="vlabel">下限450ms(全編)</div><audio controls preload="none" data-aid="adv_450" src="audio/bottakuri_adv_450.mp3"></audio>
+<div class="vlabel">下限550ms(全編)</div><audio controls preload="none" data-aid="adv_550" src="audio/bottakuri_adv_550.mp3"></audio>
+</div>
+<details><summary>Advancedの本文(分割生成のつなぎ目に印)</summary><div class="story">
+<h3>Full Story Part 1</h3>
+<p>Thirty-two thousand and ten yen. For a meal at a small restaurant.</p>
+<p>Now comes the difficult part: you are not the customer. You are the person presenting the bill.</p>
+<p>Could you do it? And would you still feel guilty by the end?</p>
+<p>That question sits at the heart of an experiment on the Japanese website Daily Portal Z.</p>
+<p class="seamhead">Writer Mugiko Karasawa set up a small restaurant for a collaboration and invited Ishii as the guest. But one detail stayed secret: the plan was to overcharge Ishii.</p>
+<p>Usually, we hear these stories from the customer’s side. This time, we get to stand behind the counter.</p>
+<p>And the surprising part is not just the price.</p>
+<h3>Full Story Part 2</h3>
+<p>Karasawa researched overcharging methods online and chose a small-scale approach: extra charges for things like seating and service.</p>
+<p>There was a notice listing the fees. But it was placed where it was hard to see from the counter.</p>
+<p>The information existed. Getting the customer to notice it was another matter.</p>
+<p>Then came a wonderfully uncomfortable detail: powder used to change the food’s flavor was counted as an order.</p>
+<p>Think about that. A little seasoning becomes another item to charge for.</p>
+<p>The story’s focus begins to shift. It is no longer only, “How high can this bill go?” It becomes, “How easy can this start to feel?”</p>
+<p>By the time Karasawa presented the bill, the feeling of guilt had disappeared, according to the writer’s own account.</p>
+<p>That is the real twist. The bill grew, while the discomfort faded.</p>
+<h3>Full Story Part 3</h3>
+<p>When Ishii saw the 32,010-yen total, the tiny writing on the notice finally became part of the conversation.</p>
+<p>Ishii had thought it was a Wi-Fi password.</p>
+<p>A list explaining extra charges had looked like something you use to connect your phone.</p>
+<p>It is a funny detail. It also shows the gap between putting information somewhere and making sure someone understands it.</p>
+<p class="seamhead">To be clear, no money changed hands in this project. And seating or service charges are not automatically dishonest. The issue here was the hidden plan to overcharge.</p>
+<p>So, did trying it reveal how the other side feels?</p>
+<p>For Karasawa, the experience made unfair charging feel easier.</p>
+<p>One experiment cannot explain every dishonest business. But this one leaves an uncomfortable question:</p>
+<p>Does ripping someone off always feel like a big, terrible decision?</p>
+<p>Or can it start to feel like simply adding one more line to a bill?</p>
+</div></details>
+<script>
+const AUD={};document.querySelectorAll('audio[data-aid]').forEach(a=>{AUD[a.dataset.aid]=a});
+let timer=null,curBtn=null,seqToken=0;
+function stopAll(){seqToken++;if(timer){clearInterval(timer);timer=null}for(const a of Object.values(AUD)){try{a.pause()}catch(e){}}document.querySelectorAll('button.playing').forEach(b=>b.classList.remove('playing'));curBtn=null;}
+function playWin(aid,start,end,btn,done){
+  const a=AUD[aid];const tok=seqToken;
+  const go=()=>{ if(tok!==seqToken)return; a.currentTime=start; const p=a.play(); if(p&&p.catch)p.catch(()=>{}); if(btn){btn.classList.add('playing');curBtn=btn}
+    timer=setInterval(()=>{ if(tok!==seqToken){clearInterval(timer);return} if(a.currentTime>=end||a.ended){clearInterval(timer);timer=null;a.pause();if(btn)btn.classList.remove('playing');if(done)done();} },30); };
+  if(a.readyState>=1)go();else{a.addEventListener('loadedmetadata',go,{once:true});a.load();}
+}
+function onePlay(btn){stopAll();const d=btn.dataset;playWin(d.aid,parseFloat(d.s),parseFloat(d.e),btn,null);}
+function seqPlay(btn){
+  const row=btn.closest('.card');const bs=[...row.querySelectorAll('button.one')];
+  stopAll();const tok=seqToken;
+  // iOS対策: ユーザー操作の中で対象の音声要素を使用可能にしておく
+  bs.forEach(b=>{const a=AUD[b.dataset.aid];a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false});else{a.muted=false}});
+  let i=0;const next=()=>{ if(tok!==seqToken||i>=bs.length){btn.classList.remove('playing');return} const b=bs[i++];const d=b.dataset; playWin(d.aid,parseFloat(d.s),parseFloat(d.e),b,()=>{setTimeout(next,800)}); };
+  btn.classList.add('playing');setTimeout(next,250);
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.classList.contains('one'))onePlay(b);else if(b.classList.contains('seq'))seqPlay(b);else if(b.classList.contains('stop')){stopAll();}});
+</script></body></html>
