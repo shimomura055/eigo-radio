@@ -1,0 +1,227 @@
+<!doctype html><html lang="ja"><head><meta name="robots" content="noindex,nofollow"><meta name="eigo-radio-dev-page" content="v1" data-purpose="trial_compare"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文間ポーズ比較(Trial) AIと利益(No.59)</title><style>
+:root{--bg:#fafaf7;--ink:#222;--mut:#666;--cur:#555;--b450:#0a6;--b550:#06c;--warn:#b30;}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);padding:0 12px 80px;max-width:860px;margin:0 auto}
+h1{font-size:1.25rem;margin:14px 0 6px}h2{font-size:1.15rem;margin:28px 0 8px;border-left:6px solid #333;padding-left:8px}h3{font-size:1rem;margin:14px 0 4px}
+.banner{background:#fff3cd;border:2px solid #e0a800;padding:10px 12px;border-radius:8px;font-weight:bold;margin:10px 0}
+.note{color:var(--mut);font-size:.9rem}.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px 12px;margin:10px 0}
+.card.flag{border:3px solid var(--warn)}.flagtag{display:inline-block;background:var(--warn);color:#fff;border-radius:4px;padding:1px 8px;font-size:.85rem;margin-bottom:4px}
+.sent.ctx{opacity:.65;font-size:.92rem}.gapmark{text-align:center;color:var(--warn);font-size:.85rem;font-weight:bold;margin:2px 0}.sent{margin:4px 0;padding:4px 8px;border-left:4px solid #bbb;background:#f6f6f2}.sent.n{border-color:#888}
+table.ms{border-collapse:collapse;margin:6px 0;font-size:.95rem}table.ms td,table.ms th{border:1px solid #ccc;padding:3px 10px;text-align:center}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}button{font:inherit;min-height:48px;min-width:96px;padding:6px 14px;border-radius:10px;border:2px solid #444;background:#fff;color:#222;cursor:pointer}
+button.cur{border-color:var(--cur)}button.b450{border-color:var(--b450)}button.b550{border-color:var(--b550)}button.seq{background:#222;color:#fff}
+button.playing{background:#ffe08a;font-weight:bold}.story p{margin:.5em 0}.story p.seamhead{border-top:3px dashed var(--warn);padding-top:4px}
+.story p.seamhead::before{content:"▼ ここが分割生成のつなぎ目";display:block;color:var(--warn);font-size:.8rem;font-weight:bold}
+audio{width:100%;margin:4px 0}.vlabel{font-weight:bold;margin-top:8px}.ver{display:grid;grid-template-columns:1fr;gap:2px}
+details{margin:8px 0}summary{cursor:pointer;min-height:40px}
+</style></head><body><div id="eigo-radio-dev-banner" style="background:#fff3cd;border:1px solid #e0c36a;padding:6px 10px;font-size:.85rem;margin:0 0 6px;color:#222">開発・Trial用ページです(Production判断用ではありません)</div>
+<h1>文間ポーズ 比較試聴(Trial): AIと利益(No.59)</h1>
+<div class="banner">Trial・未採用・公開中の音声は変更していません。ここの音声は、公開中の音声の「分割生成のつなぎ目」だけに無音を足した試作です(発話そのものは1サンプルも変えていません)。</div>
+<p class="note">3つを聴き比べて、「自然に感じる最も短いつなぎ目」を教えてください。 現行=今の公開音声そのもの / 下限450ms=つなぎ目の無音の合計が450msに満たない所だけ450msへ / 下限550ms=同じく550msへ(すでに長い所は変更なし)。無音の長さは「前の文の最後の音〜次の文の最初の音の間」の実測値(-40dB基準・誤差±5ms程度)。ボタンを押すと、前の文の頭から次の文の終わりまでを再生します。</p>
+<h2 id="std">Standard</h2>
+<p><b>指摘箇所(AIと利益 No.59 Standard): 「Your free thirty minutes are gone.」→「Wait.」(Part 1・段落境界かつTTS分割結合の継ぎ目。次の「Wasn&#x27;t AI supposed to…」は通常範囲)</b></p>
+<div class="card flag" id="seam_std_0">
+<div class="flagtag">指摘箇所</div>
+<div class="note">Full Story Part 1・継ぎ目 1(再生位置 現行 0:50.2)</div>
+<div class="sent ctx">前後の文脈: “You finished already?</div>
+<div class="sent ctx">前後の文脈: Can you make another report?”</div>
+<div class="sent main">前の文: Your free thirty minutes are gone.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: Wait.</div>
+<div class="sent n ctx">前後の文脈: Wasn’t AI supposed to give you more time?</div>
+<div class="sent n ctx">前後の文脈: Some people say it does.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>250</td><td>450</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="std_cur" data-s="50.229" data-e="62.829">現行<br><span class="note">250ms・13秒</span></button>
+<button class="one b450" data-aid="std_450" data-s="50.229" data-e="63.029">下限450ms<br><span class="note">450ms・13秒</span></button>
+<button class="one b550" data-aid="std_550" data-s="50.229" data-e="63.129">下限550ms<br><span class="note">550ms・13秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<div class="card" id="seam_std_1">
+<div class="note">Full Story Part 2・継ぎ目 2(再生位置 現行 2:04.1)</div>
+<div class="sent ctx">前後の文脈: Is anything missing?</div>
+<div class="sent main">前の文: Does the report help anyone?</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: Making more pages does not always mean doing more useful work.</div>
+<div class="sent n ctx">前後の文脈: Sometimes, it simply gives the next person more to check.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>310</td><td>450</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="std_cur" data-s="124.108" data-e="137.788">現行<br><span class="note">310ms・14秒</span></button>
+<button class="one b450" data-aid="std_450" data-s="124.308" data-e="138.128">下限450ms<br><span class="note">450ms・14秒</span></button>
+<button class="one b550" data-aid="std_550" data-s="124.408" data-e="138.328">下限550ms<br><span class="note">550ms・14秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<div class="card" id="seam_std_2">
+<div class="note">Full Story Part 3・継ぎ目 3(再生位置 現行 3:23.6)</div>
+<div class="sent ctx">前後の文脈: Plan what the saved time is for.</div>
+<div class="sent main">前の文: Before the next task, ask:</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: “If we save thirty minutes, what happens next?”</div>
+<div class="sent n ctx">前後の文脈: Maybe you call a customer and listen carefully.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>260</td><td>450</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="std_cur" data-s="203.608" data-e="217.778">現行<br><span class="note">260ms・14秒</span></button>
+<button class="one b450" data-aid="std_450" data-s="203.948" data-e="218.308">下限450ms<br><span class="note">450ms・14秒</span></button>
+<button class="one b550" data-aid="std_550" data-s="204.148" data-e="218.608">下限550ms<br><span class="note">550ms・14秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<h3>参考: 「長い側」の判断材料(加工なし・同じ記事の現行音声)</h3>
+<div class="card"><div class="note">標準的な段落境界(継ぎ目ではない)(加工なし・現行音声)</div><div class="sent ctx">前後の文脈: One software worker said AI helped them spend less time on simple tasks.</div>
+<div class="sent main">前の文: They could focus on more interesting problems.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: The result?</div>
+<div class="sent n ctx">前後の文脈: They were working harder—and longer.</div><div>文間の無音(実測・-40dB): <b>605ms</b></div><div class="btns"><button class="one cur" data-aid="std_cur" data-s="143.328" data-e="155.968">現行を聴く<br><span class="note">605ms・13秒</span></button><button class="stop">停止</button></div></div>
+<div class="card"><div class="note">標準的な段落境界(継ぎ目ではない)(加工なし・現行音声)</div><div class="sent ctx">前後の文脈: Maybe you learn something.</div>
+<div class="sent main">前の文: Maybe you close your computer and go home.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: Agree on that plan with the people you work with.</div>
+<div class="sent n ctx">前後の文脈: Otherwise, the next request may take those minutes.</div><div>文間の無音(実測・-40dB): <b>640ms</b></div><div class="btns"><button class="one cur" data-aid="std_cur" data-s="217.778" data-e="231.078">現行を聴く<br><span class="note">640ms・13秒</span></button><button class="stop">停止</button></div></div>
+<div class="card"><div class="note">最も長い文間(story部分)(加工なし・現行音声)</div><div class="sent ctx">前後の文脈: But only about one in twenty reported higher sales.</div>
+<div class="sent main">前の文: How can work get faster without sales going up?</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: Think about a report.</div>
+<div class="sent n ctx">前後の文脈: AI can write ten pages quickly.</div><div>文間の無音(実測・-40dB): <b>1000ms</b></div><div class="btns"><button class="one cur" data-aid="std_cur" data-s="107.158" data-e="120.088">現行を聴く<br><span class="note">1000ms・13秒</span></button><button class="stop">停止</button></div></div>
+<h3>全編音声</h3><div class="ver">
+<div class="vlabel">現行(全編)</div><audio controls preload="none" data-aid="std_cur" src="audio/ai59_std_cur.mp3"></audio>
+<div class="vlabel">下限450ms(全編)</div><audio controls preload="none" data-aid="std_450" src="audio/ai59_std_450.mp3"></audio>
+<div class="vlabel">下限550ms(全編)</div><audio controls preload="none" data-aid="std_550" src="audio/ai59_std_550.mp3"></audio>
+</div>
+<details><summary>Standardの本文(分割生成のつなぎ目に印)</summary><div class="story">
+<h3>Full Story Part 1</h3>
+<p>Imagine it is five thirty. You are at your desk.</p>
+<p>A report usually takes you one hour. Today, AI helps you finish it in thirty minutes.</p>
+<p>You smile. “Great. I can go home early.”</p>
+<p>Then a message arrives.</p>
+<p>“You finished already? Can you make another report?”</p>
+<p>Your free thirty minutes are gone.</p>
+<p>Wait. Wasn’t AI supposed to give you more time?</p>
+<p>Some people say it does. Others say their work is faster, but their days are still full.</p>
+<p>So here is today’s question: When AI saves time, who gets that time?</p>
+<p>To find the answer, we need to look at what happens after we press “send.”</p>
+<h3>Full Story Part 2</h3>
+<p>A 2026 survey in Japan asked about 1,000 managers involved in AI at large companies about their results.</p>
+<p>About three in four reported that AI had reduced work time. But only about one in twenty reported higher sales.</p>
+<p>How can work get faster without sales going up?</p>
+<p>Think about a report. AI can write ten pages quickly. But someone still has to read them. Are the numbers right? Is anything missing? Does the report help anyone?</p>
+<p class="seamhead">Making more pages does not always mean doing more useful work. Sometimes, it simply gives the next person more to check.</p>
+<p>And there is another surprise. More work can feel exciting.</p>
+<p>One software worker said AI helped them spend less time on simple tasks. They could focus on more interesting problems.</p>
+<p>The result? They were working harder—and longer.</p>
+<p>Even work you enjoy can fill every minute.</p>
+<h3>Full Story Part 3</h3>
+<p>But the extra work is not the only possible ending.</p>
+<p>One person in Japan wrote that time once spent working on documents at home had become time with family.</p>
+<p>Same kind of tool. A very different evening.</p>
+<p>That difference gives us a useful idea: do not just plan how to save time. Plan what the saved time is for.</p>
+<p>Before the next task, ask:</p>
+<p class="seamhead">“If we save thirty minutes, what happens next?”</p>
+<p>Maybe you call a customer and listen carefully. Maybe you learn something. Maybe you close your computer and go home.</p>
+<p>Agree on that plan with the people you work with. Otherwise, the next request may take those minutes.</p>
+<p>AI can help you finish a task.</p>
+<p>But it cannot decide what a better day means.</p>
+<p>That part is still ours.</p>
+</div></details>
+<h2 id="adv">Advanced</h2>
+<p class="note">Advancedの分割生成のつなぎ目(ユーザー指摘はStandard。参考として同じ処理を適用)。</p>
+<div class="card" id="seam_adv_0">
+<div class="note">Full Story Part 1・継ぎ目 1(再生位置 現行 0:37.1)</div>
+<div class="sent ctx">前後の文脈: AI saved you time.</div>
+<div class="sent main">前の文: So why are you still at your desk?</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: That little scene points to a bigger puzzle.</div>
+<div class="sent n ctx">前後の文脈: In a 2026 survey of about a thousand leaders involved in AI at large Japanese companies, roughly three in four reported reduced work time.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>530</td><td>530</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="adv_cur" data-s="37.111" data-e="53.091">現行<br><span class="note">530ms・16秒</span></button>
+<button class="one b450" data-aid="adv_450" data-s="37.111" data-e="53.091">下限450ms<br><span class="note">530ms(現行と同じ)・16秒</span></button>
+<button class="one b550" data-aid="adv_550" data-s="37.111" data-e="53.111">下限550ms<br><span class="note">550ms・16秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<div class="card" id="seam_adv_1">
+<div class="note">Full Story Part 2・継ぎ目 2(再生位置 現行 1:39.7)</div>
+<div class="sent ctx">前後の文脈: Today, AI helps you make three.</div>
+<div class="sent ctx">前後の文脈: So you try three.</div>
+<div class="sent main">前の文: Then each needs checking, changes, and a follow-up email.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: The first task gets easier.</div>
+<div class="sent n ctx">前後の文脈: The whole day gets fuller.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>430</td><td>450</td><td>550</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="adv_cur" data-s="99.717" data-e="111.207">現行<br><span class="note">430ms・11秒</span></button>
+<button class="one b450" data-aid="adv_450" data-s="99.717" data-e="111.227">下限450ms<br><span class="note">450ms・12秒</span></button>
+<button class="one b550" data-aid="adv_550" data-s="99.737" data-e="111.347">下限550ms<br><span class="note">550ms・12秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<div class="card" id="seam_adv_2">
+<div class="note">Full Story Part 3・継ぎ目 3(再生位置 現行 2:37.5)</div>
+<div class="sent ctx">前後の文脈: For a sales team, the answer might be a longer conversation with a customer—not another ten pages of slides.</div>
+<div class="sent main">前の文: For someone facing a difficult decision, it might be quiet time to think.</div>
+<div class="gapmark">&#9660; ここの無音を比べます &#9660;</div>
+<div class="sent n main">次の文: And sometimes, it might be going home.</div>
+<table class="ms"><tr><th>つなぎ目の無音(実測・-40dB)</th><th>現行</th><th>下限450ms</th><th>下限550ms</th></tr>
+<tr><td>ms</td><td>575</td><td>575</td><td>575</td></tr></table>
+<div class="btns">
+<button class="one cur" data-aid="adv_cur" data-s="157.457" data-e="172.717">現行<br><span class="note">575ms・15秒</span></button>
+<button class="one b450" data-aid="adv_450" data-s="157.477" data-e="172.737">下限450ms<br><span class="note">575ms(現行と同じ)・15秒</span></button>
+<button class="one b550" data-aid="adv_550" data-s="157.597" data-e="172.857">下限550ms<br><span class="note">575ms(現行と同じ)・15秒</span></button>
+<button class="seq">3つ続けて聴く</button><button class="stop">停止</button></div></div>
+<h3>全編音声</h3><div class="ver">
+<div class="vlabel">現行(全編)</div><audio controls preload="none" data-aid="adv_cur" src="audio/ai59_adv_cur.mp3"></audio>
+<div class="vlabel">下限450ms(全編)</div><audio controls preload="none" data-aid="adv_450" src="audio/ai59_adv_450.mp3"></audio>
+<div class="vlabel">下限550ms(全編)</div><audio controls preload="none" data-aid="adv_550" src="audio/ai59_adv_550.mp3"></audio>
+</div>
+<details><summary>Advancedの本文(分割生成のつなぎ目に印)</summary><div class="story">
+<h3>Full Story Part 1</h3>
+<p>Picture an office near the end of the day.</p>
+<p>You finish a report early with AI. You check it, save it, and reach for your bag.</p>
+<p>*Ping.*</p>
+<p>“Great. Could you do two more?”</p>
+<p>Your hand stops.</p>
+<p>AI saved you time. So why are you still at your desk?</p>
+<p class="seamhead">That little scene points to a bigger puzzle. In a 2026 survey of about a thousand leaders involved in AI at large Japanese companies, roughly three in four reported reduced work time. But only about one in twenty confirmed higher sales.</p>
+<p>“We worked faster” and “we sold more” are clearly different things.</p>
+<p>And there is another question hiding between them:</p>
+<p>Where did the saved time go?</p>
+<h3>Full Story Part 2</h3>
+<p>An empty half hour has no lock on the door. The next task can walk straight in.</p>
+<p>Researchers studying a company of about 200 people found that AI did not simply free employees’ time. It expanded the range of work they felt able to take on.</p>
+<p>You can see how it happens.</p>
+<p>Yesterday, making one proposal felt like enough. Today, AI helps you make three. So you try three. Then each needs checking, changes, and a follow-up email.</p>
+<p class="seamhead">The first task gets easier. The whole day gets fuller.</p>
+<p>And your shortcut can become someone else’s homework. A report written in seconds may still take a colleague twenty minutes to understand and check.</p>
+<p>This does not mean AI is useless. It means finishing one step faster does not automatically improve the whole job.</p>
+<p>The missing half hour may not be missing at all.</p>
+<p>It may already have another assignment.</p>
+<h3>Full Story Part 3</h3>
+<p>So perhaps the most useful instruction is not one we give AI.</p>
+<p>It is one we agree on with each other:</p>
+<p>“What are we saving this time for?”</p>
+<p>For a sales team, the answer might be a longer conversation with a customer—not another ten pages of slides.</p>
+<p>For someone facing a difficult decision, it might be quiet time to think.</p>
+<p class="seamhead">And sometimes, it might be going home.</p>
+<p>One Japanese writer described time once spent struggling with documents after work becoming time with family.</p>
+<p>That counts, too. Higher sales are not the only useful result.</p>
+<p>The next time AI gives you thirty minutes back, pause before filling them.</p>
+<p>Because the real prize is not simply doing more.</p>
+<p>It is having a say in what happens next.</p>
+</div></details>
+<script>
+const AUD={};document.querySelectorAll('audio[data-aid]').forEach(a=>{AUD[a.dataset.aid]=a});
+let timer=null,curBtn=null,seqToken=0;
+function stopAll(){seqToken++;if(timer){clearInterval(timer);timer=null}for(const a of Object.values(AUD)){try{a.pause()}catch(e){}}document.querySelectorAll('button.playing').forEach(b=>b.classList.remove('playing'));curBtn=null;}
+function playWin(aid,start,end,btn,done){
+  const a=AUD[aid];const tok=seqToken;
+  const go=()=>{ if(tok!==seqToken)return; a.currentTime=start; const p=a.play(); if(p&&p.catch)p.catch(()=>{}); if(btn){btn.classList.add('playing');curBtn=btn}
+    timer=setInterval(()=>{ if(tok!==seqToken){clearInterval(timer);return} if(a.currentTime>=end||a.ended){clearInterval(timer);timer=null;a.pause();if(btn)btn.classList.remove('playing');if(done)done();} },30); };
+  if(a.readyState>=1)go();else{a.addEventListener('loadedmetadata',go,{once:true});a.load();}
+}
+function onePlay(btn){stopAll();const d=btn.dataset;playWin(d.aid,parseFloat(d.s),parseFloat(d.e),btn,null);}
+function seqPlay(btn){
+  const row=btn.closest('.card');const bs=[...row.querySelectorAll('button.one')];
+  stopAll();const tok=seqToken;
+  // iOS対策: ユーザー操作の中で対象の音声要素を使用可能にしておく
+  bs.forEach(b=>{const a=AUD[b.dataset.aid];a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false});else{a.muted=false}});
+  let i=0;const next=()=>{ if(tok!==seqToken||i>=bs.length){btn.classList.remove('playing');return} const b=bs[i++];const d=b.dataset; playWin(d.aid,parseFloat(d.s),parseFloat(d.e),b,()=>{setTimeout(next,800)}); };
+  btn.classList.add('playing');setTimeout(next,250);
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.classList.contains('one'))onePlay(b);else if(b.classList.contains('seq'))seqPlay(b);else if(b.classList.contains('stop')){stopAll();}});
+</script></body></html>
