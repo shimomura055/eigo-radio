@@ -74,19 +74,65 @@
   }
   function lvTotal(slug, lv) { var i = lvInfo(slug, lv); return i ? i.total : 0; }
   function stripQ(u) { return String(u || '').split('#')[0].split('?')[0]; }
+  /* R2 audio map (OPS-PAGES-CAPACITY-R2-MIGRATION-01) */
+  var R2AM = (function () {
+    var HOST = 'shimomura055.github.io', PREFIX = '/eigo-radio/', R2 = 'https://content.eigo-radio.com/', LIST = 'data/r2_audio_ok.json';
+    var keys = null;   // null=無効(Pagesのまま)。load成功時だけ {key:1} になり、以後不変
+    var fb = {};       // 逆fallback(W-N2): 一覧に無く(=Pagesのまま)再生失敗したkeyを、以後このセッションはR2から読む。1keyにつき1回だけ(fb[key]があれば二度目はnull)
+    function enabled(w) {
+      try { var l = w.location; if (!l || l.hostname !== HOST || l.protocol !== 'https:') return false; var h = w.EigoHost; return !h || h.mode === 'browser'; } catch (e) { return false; }
+    }
+    function load(w, baseHref, timeoutMs) {   // -> Promise。失敗・timeout・形式不正はkeys=nullのまま(=全部Pages)。例外を投げない
+      if (!enabled(w) || keys) return Promise.resolve(false);
+      return new Promise(function (resolve) {
+        var done = false, fin = function (v) { if (!done) { done = true; resolve(v); } };
+        var t = setTimeout(function () { fin(false); }, timeoutMs || 2500);
+        try {
+          w.fetch(new URL(LIST, baseHref).href, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            clearTimeout(t);
+            if (!d || d.schema !== 'eigo_radio_r2_audio_ok_v1' || d.r2_base !== R2 || !d.keys || typeof d.keys !== 'object' || !d.verified_with || d.verified_with.sha256 !== true) return fin(false);
+            if (!done) { var k = {}; Object.keys(d.keys).forEach(function (x) { if (/^user_test\/[A-Za-z0-9_\-.\/%~@+]+\.mp3$/.test(x) && x.split('/').indexOf('..') < 0) k[x] = 1; }); keys = k; }
+            fin(true);
+          }, function () { clearTimeout(t); fin(false); });
+        } catch (e) { clearTimeout(t); fin(false); }
+      });
+    }
+    function keyOf(u, w) {   // 同一originの /eigo-radio/user_test/**.mp3 だけがkey(それ以外=null)
+      if (u.origin !== w.location.origin || u.pathname.indexOf(PREFIX) !== 0) return null;
+      var key = u.pathname.slice(PREFIX.length);
+      return /^user_test\/[A-Za-z0-9_\-.\/%~@+]+\.mp3$/.test(key) && key.split('/').indexOf('..') < 0 ? key : null;
+    }
+    function map(url, w) {
+      try {
+        if (!enabled(w)) return url;
+        var u = new URL(url, w.location.href), key = keyOf(u, w);
+        if (!key || !((keys && keys[key]) || fb[key])) return url;   // 一覧にも逆fallbackにも無い=Pages
+        return R2 + key + u.search + u.hash;
+      } catch (e) { return url; }
+    }
+    function fallback(url, w) {   // 再生エラー時に呼ぶ。Pagesのままだったmp3 URLならR2のURLを返し以後そのkeyはR2へ写像(1keyにつき1回。R2側が失敗しても再試行しない)。対象外・2回目・アプリ内=null
+      try {
+        if (!enabled(w)) return null;
+        var u = new URL(url, w.location.href), key = keyOf(u, w);
+        if (!key || fb[key] || (keys && keys[key])) return null;
+        fb[key] = 1; return R2 + key + u.search + u.hash;
+      } catch (e) { return null; }
+    }
+    return { load: load, map: map, fallback: fallback, enabled: enabled };
+  })();
   function audioUrl(slug, lv) {
     var d = ART[slug], L = d && d.art && d.art.levels && d.art.levels[lv];
     if (d && d.dv && d.dv.levels[lv] && d.dv.levels[lv].main) {   // 委任_23: 版別の組=data_v.levels.<lv>.main(catalogの音声と同じ解決=記事dir基準)
       var vu = new URL('../' + slug + '/' + d.dv.levels[lv].main, location.href);
       if (d.sha) vu.search = '?v=' + d.sha;
-      return vu.href;
+      return R2AM.map(vu.href, window);
     }
     if (L && L.main) {
       var eu = new URL('../' + slug + '/enduser/', location.href), u = new URL(L.main, new URL(d.art.audio_base || '../', eu));
       if (d.sha) u.search = '?v=' + d.sha;   // 承継実装5: CDN新旧混在防止(任意)
-      return u.href;
+      return R2AM.map(u.href, window);
     }
-    var i = lvInfo(slug, lv); return new URL('../' + slug + '/' + (i ? i.main : ''), location.href).href;
+    var i = lvInfo(slug, lv); return R2AM.map(new URL('../' + slug + '/' + (i ? i.main : ''), location.href).href, window);
   }
   /* ---------- おまかせラジオの再生キュー(FINAL-UI-INTEGRATION 委任_02 ⑨ → 委任_09で新着の定義を確定。ユーザー原文2026-11-27 USER_03 ⑨ A案[APPROVED_FOR_PRODUCTION]) ----------
      「新着記事」=公開中(listed=byNew()=catalog items)の記事のうち、最新公開日に公開された記事すべて(件数・日数の上限なし。昨日が最新なら昨日、数日更新が無ければ最後の公開日)。
@@ -915,6 +961,7 @@
   function buildPWI(slug, L, art) {   // 学ぶ画面と吹き出しが同じ項目生成(PWCard.buildPWItems)を使う(R2)
     var eu = new URL('../' + slug + '/enduser/', location.href);
     PWI = PWCard.buildPWItems(L, eu.href, new URL(art.audio_base || '../', eu).href);
+    PWI.forEach(function (x) { if (x && x.audio && x.audio.url) x.audio.url = R2AM.map(x.audio.url, window); });   // R2写像: 区間音声・単語clipのURL確定点(ここで1回。以後の比較・先読みは同じ値)
   }
   /* A-9 学ぶ: Key Phraseとその他のPhrase/Wordを同一コーナーに統合(同じ表現は1項目に統合) */
   function learnHtml(slug, L, art) {
@@ -1236,7 +1283,13 @@
   ['playing', 'pause', 'ended'].forEach(function (n) { PA.addEventListener(n, function () { if (pfPaused) pfResume(); }); });
   A.addEventListener('playing', function () { if (A.src) pfPreRelease(A.src); });   // Aが再生を始めたら、同じURLの先読み用の隠し<audio>は役目を終えるので解放(接続・メモリを持たない)
   PA.addEventListener('error', function () {   // Blob再生に失敗したら従来URLで1回だけ再試行
-    var o = pfBlobOrig[PA.src]; if (!o || !paNow) return;
+    var o = pfBlobOrig[PA.src];
+    if (!o) {   // Blobではない通常URLの再生失敗: 写像されずPagesのままのmp3だけR2へ1回(逆fallback。#t=区間はそのまま引継ぐ)
+      var fr = paNow ? R2AM.fallback(PA.src, window) : null;
+      if (fr) { PA.src = fr; var fp = PA.play(); if (fp && fp.catch) fp.catch(function () { }); }
+      return;
+    }
+    if (!paNow) return;
     var c = pfClip[o]; if (c) c.bad = true;
     pfBlobFail = true;   // この環境はBlob音声を再生できない: 以後のclip先読みを止める(次のpfSyncで保持分も解放)
     PA.src = o; var p = PA.play(); if (p && p.catch) p.catch(function () { });
@@ -1246,14 +1299,14 @@
     var x = PWI[i]; if (!x || !x.audio) return;
     var same = paNow && paNow.i === i; stopItemAudio(); if (same) return;
     A.pause();
-    var pfu = pfClipUrl(x.audio); if (!pfu) pfYieldClips(); PA.src = pfu || (x.audio.url + (x.audio.start != null ? '#t=' + x.audio.start + ',' + x.audio.end : '')); paNow = { i: i, end: x.audio.end != null ? x.audio.end : null };
+    var pfu = pfClipUrl(x.audio); if (!pfu) pfYieldClips(); PA.src = pfu || (R2AM.map(x.audio.url, window) + (x.audio.start != null ? '#t=' + x.audio.start + ',' + x.audio.end : '')); paNow = { i: i, end: x.audio.end != null ? x.audio.end : null };
     var p = PA.play(); if (p && p.catch) p.catch(function (e) { if (e.name !== 'AbortError') console.warn('item audio', e.name); });
     var b = document.querySelector('[data-pwplay="' + i + '"]'); if (b) { b.classList.add('on'); b.innerHTML = IC.pause; }
   }
   function playReviewAudio(au) {   // WUI4 改善②: 1タップで再生/再タップで先頭から。評価・スケジュール・答え表示には不干渉。本編は一時停止(既存item音声と同じ)
     if (!au || !au.url) return;
     stopItemAudio(); A.pause();
-    PA.src = au.url + (au.start != null ? '#t=' + au.start + ',' + au.end : ''); paNow = { i: 'review', end: au.end != null ? au.end : null };
+    PA.src = R2AM.map(au.url, window) + (au.start != null ? '#t=' + au.start + ',' + au.end : ''); paNow = { i: 'review', end: au.end != null ? au.end : null };
     var p = PA.play(); if (p && p.catch) p.catch(function (e) { if (e.name !== 'AbortError') console.warn('review audio', e.name); });
   }
   function updatePlayerUI() {
@@ -1400,7 +1453,10 @@
   A.addEventListener('seeking', function () { clearManual('seek'); if (solo && solo.armed) solo = null; });   // 開始位置への自分のシーク(読込が遅い回線では数秒後に起きる)は armed 前なので無視。armed後のシークは利用者操作
   A.addEventListener('pause', function () { if (solo && solo.armed) solo = null; });
   A.addEventListener('ended', function () { solo = null; });     // 位置操作(seek/±10/ここから再生)も解除
-  A.addEventListener('error', function () { console.warn('audio error', A.error && A.error.code, A.src); });
+  A.addEventListener('error', function () {
+    console.warn('audio error', A.error && A.error.code, A.src);
+    if (cur && R2AM.fallback(A.src, window)) reconcileAudio(cur.slug);   // 逆fallback(W-N2): 写像されずPagesのまま失敗したmp3だけR2へ1回(以後このkeyは写像=audioUrlもR2を返す。位置・再生状態は引継ぐ)
+  });
   function onUserScroll(e) {   // 手動スクロール中は追従を止めて操作を妨げない(固定プレイヤー内の操作は除く)
     if (e && e.target && e.target.closest && e.target.closest('#ctl')) return;
     lastUserScroll = Date.now();
@@ -2068,7 +2124,7 @@
   }
   window.addEventListener('eigo-offline-change', function () { if (ST.cat) orphanSweep('offline-change'); });
   /*<W19-SWEEP*/
-  fetchJson('data/catalog_auto.json?v=' + ((document.querySelector('meta[name="wut-build"]') || {}).content || 'dev')).then(function (r) {   // ECUI C-DEV2: データ源は自動catalogのみ。失敗時は旧データへ黙って戻らず、明示エラーを出す
+  R2AM.load(window, location.href).then(function () { return fetchJson('data/catalog_auto.json?v=' + ((document.querySelector('meta[name="wut-build"]') || {}).content || 'dev')); }).then(function (r) {   // R2写像の一覧を先に1回だけ決定(アプリ内は即false)。 ECUI C-DEV2: データ源は自動catalogのみ。失敗時は旧データへ黙って戻らず、明示エラーを出す
     if (!r || r.schema !== 'ecui_catalog_auto_v1' || !Array.isArray(r.items)) throw new Error('catalog_auto.json の形式が想定外です');
     adoptCatalog(r);   // 委任_23: 起動時のcatalogも版の決定源(rev単調・data_v)へ
     ST.cat = r;
