@@ -74,10 +74,12 @@
   }
   function lvTotal(slug, lv) { var i = lvInfo(slug, lv); return i ? i.total : 0; }
   function stripQ(u) { return String(u || '').split('#')[0].split('?')[0]; }
+  function absBase(s) { return typeof s === 'string' && /^https?:\/\//i.test(s) ? s : ''; }   // REF(委任_33): 絶対URLのaudio_base(r2_only新記事=当該slugの本番R2)だけを「R2基準」とみなす。相対("../"等)・欠落は従来どおり=Pages相対
   function audioUrl(slug, lv) {
     var d = ART[slug], L = d && d.art && d.art.levels && d.art.levels[lv];
     if (d && d.dv && d.dv.levels[lv] && d.dv.levels[lv].main) {   // 委任_23: 版別の組=data_v.levels.<lv>.main(catalogの音声と同じ解決=記事dir基準)
-      var vu = new URL('../' + slug + '/' + d.dv.levels[lv].main, location.href);
+      var vab = absBase(d.art && d.art.audio_base);   // REF: r2_only記事(記事jsonが絶対audio_base)の主音声は R2(audio_base基準)。既存記事(相対audio_base)は変更なし
+      var vu = vab ? new URL(d.dv.levels[lv].main, vab) : new URL('../' + slug + '/' + d.dv.levels[lv].main, location.href);
       if (d.sha) vu.search = '?v=' + d.sha;
       return vu.href;
     }
@@ -86,7 +88,9 @@
       if (d.sha) u.search = '?v=' + d.sha;   // 承継実装5: CDN新旧混在防止(任意)
       return u.href;
     }
-    var i = lvInfo(slug, lv); return new URL('../' + slug + '/' + (i ? i.main : ''), location.href).href;
+    var i = lvInfo(slug, lv), iab = absBase((item(slug) || {}).audio_base);   // 暫定(記事未取得)=catalog行が絶対audio_base(r2_only)ならR2基準。無い行は従来どおり
+    if (iab && i && i.main) return new URL(i.main, iab).href;
+    return new URL('../' + slug + '/' + (i ? i.main : ''), location.href).href;
   }
   /* ---------- おまかせラジオの再生キュー(FINAL-UI-INTEGRATION 委任_02 ⑨ → 委任_09で新着の定義を確定。ユーザー原文2026-11-27 USER_03 ⑨ A案[APPROVED_FOR_PRODUCTION]) ----------
      「新着記事」=公開中(listed=byNew()=catalog items)の記事のうち、最新公開日に公開された記事すべて(件数・日数の上限なし。昨日が最新なら昨日、数日更新が無ければ最後の公開日)。
