@@ -14,10 +14,77 @@
   var selectedSid = null, selTime = 0;   // rev01-h: 英文クリックの選択(停止中・一時停止中のみ保持。再生が始まる/位置操作[seek・±10秒等]で解除)
   var jgEls = {}, sidToG = {}, activeG = null, jaHold = null;   // rev01-f: 英語文と日本語訳の連動(ja_align)
   var JA = /[ぁ-んァ-ヶ一-龠]/;
+  /* ===== r2_audio_map: 音声URL写像(Web版と共通部品 pages_r2_audio_map_01 のBEGIN〜END本文。公開同期の参照抽出に拾われないようpath・拡張子を書かない) ===== */
+var R2AM = (function () {
+  var HOST = 'shimomura055.github.io', PREFIX = '/eigo-radio/', R2 = 'https://content.eigo-radio.com/', LIST = 'data/r2_audio_ok.json';
+  var keys = null;   // null=無効(Pagesのまま)。load成功時だけ {key:1} になり、以後不変
+  var fb = {};       // 逆fallback(W-N2): 一覧に無く(=Pagesのまま)再生失敗したkeyを、以後このセッションはR2から読む。1keyにつき1回だけ(fb[key]があれば二度目はnull)
+  var back = {};     // 双方向化(委任_27): 一覧に載った(=R2へ写像される)keyがR2で再生失敗したら、以後このセッションはPagesから読む。1keyにつき1回だけ
+  function enabled(w) {
+    try { var l = w.location; if (!l || l.hostname !== HOST || l.protocol !== 'https:') return false; var h = w.EigoHost; return !h || h.mode === 'browser'; } catch (e) { return false; }
+  }
+  function load(w, baseHref, timeoutMs) {   // -> Promise。失敗・timeout・形式不正はkeys=nullのまま(=全部Pages)。例外を投げない
+    if (!enabled(w) || keys) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var done = false, fin = function (v) { if (!done) { done = true; resolve(v); } };
+      var t = setTimeout(function () { fin(false); }, timeoutMs || 2500);
+      try {
+        w.fetch(new URL(LIST, baseHref).href, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          clearTimeout(t);
+          if (!d || d.schema !== 'eigo_radio_r2_audio_ok_v1' || d.r2_base !== R2 || !d.keys || typeof d.keys !== 'object' || !d.verified_with || d.verified_with.sha256 !== true) return fin(false);
+          if (!done) { var k = {}; Object.keys(d.keys).forEach(function (x) { if (/^user_test\/[A-Za-z0-9_\-.\/%~@+]+\.mp3$/.test(x) && x.split('/').indexOf('..') < 0) k[x] = 1; }); keys = k; }
+          fin(true);
+        }, function () { clearTimeout(t); fin(false); });
+      } catch (e) { clearTimeout(t); fin(false); }
+    });
+  }
+  function keyOf(u, w) {   // 同一originの /eigo-radio/user_test/**.mp3 だけがkey(それ以外=null)
+    if (u.origin !== w.location.origin || u.pathname.indexOf(PREFIX) !== 0) return null;
+    var key = u.pathname.slice(PREFIX.length);
+    return /^user_test\/[A-Za-z0-9_\-.\/%~@+]+\.mp3$/.test(key) && key.split('/').indexOf('..') < 0 ? key : null;
+  }
+  function map(url, w) {
+    try {
+      if (!enabled(w)) return url;
+      var u = new URL(url, w.location.href), key = keyOf(u, w);
+      if (!key || back[key] || !((keys && keys[key]) || fb[key])) return url;   // 一覧にも逆fallbackにも無い・R2失敗でPagesへ戻したkey=Pages
+      return R2 + key + u.search + u.hash;
+    } catch (e) { return url; }
+  }
+  function pagesUrlOf(key, u, w) { return w.location.origin + PREFIX + key + u.search + u.hash; }
+  function fallback(url, w) {   // 再生エラー時に呼ぶ。(a)Pagesのままだったmp3 URL(一覧に無い)ならR2のURLを返し以後そのkeyはR2へ写像(1keyにつき1回。R2側が失敗しても再試行しない)。
+    //   (b)委任_27: R2のURLで、そのkeyが一覧に載っている(=R2へ写像していた)ならPagesのURLを返し以後そのkeyはPages(back[key]。1keyにつき1回)。対象外・2回目・アプリ内=null
+    try {
+      if (!enabled(w)) return null;
+      var u = new URL(url, w.location.href);
+      if (u.origin + '/' === R2) {
+        var rk = u.pathname.slice(1);
+        if (!(/^user_test\/[A-Za-z0-9_\-.\/%~@+]+\.mp3$/.test(rk) && rk.split('/').indexOf('..') < 0)) return null;
+        if (!(keys && keys[rk]) || back[rk]) return null;     // 一覧のkeyだけ。2回目は無い
+        back[rk] = 1; return pagesUrlOf(rk, u, w);
+      }
+      var key = keyOf(u, w);
+      if (!key || fb[key] || (keys && keys[key])) return null;
+      fb[key] = 1; return R2 + key + u.search + u.hash;
+    } catch (e) { return null; }
+  }
+    function release(url, w) {   // M6(委任_20): 逆fallbackでR2へ向けたkeyが、R2側でも失敗したら向き先をPagesへ戻す(以後このkeyは次のmapでPages。自動の再試行はしない=ループしない。一覧のkeyは触らない)
+    try {
+      if (!enabled(w)) return false;
+      var u = new URL(url, w.location.href);
+      if (u.origin + '/' !== R2) return false;
+      var key = u.pathname.slice(1);
+      if (!(/^user_test\/[A-Za-z0-9_\-.\/%~@+]+\.mp3$/.test(key) && key.split('/').indexOf('..') < 0)) return false;
+      if (fb[key] && !(keys && keys[key])) { delete fb[key]; return true; }
+      return false;
+    } catch (e) { return false; }
+  }
+return { load: load, map: map, fallback: fallback, release: release, enabled: enabled };
+})();
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function fmt(t) { t = Math.max(0, t || 0); var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
-  function audioUrl(p) { return new URL(art.audio_base + p, location.href).href; }
+  function audioUrl(p) { return R2AM.map(new URL(art.audio_base + p, location.href).href, window); }
   var BUILD = (document.querySelector('meta[name=build-id]') || {}).content || '';
   function fetchJson(u) { return fetch(u + (u.indexOf('?') < 0 ? '?v=' + BUILD : '')).then(function (r) { if (!r.ok) throw new Error(u + ' (' + r.status + ')'); return r.json(); }); }
 
@@ -304,7 +371,7 @@
     var it = L.vocab && L.vocab[vi], au = it && it.audio; if (!au) return;
     if (mode !== 'vocab') resumeAt = mode === 'full' ? (A.currentTime || 0) : (mode === 'kp' && curIdx != null ? parts[curIdx].start : null);
     selectedSid = null; mode = 'vocab'; vocabI = vi; curIdx = null; kpEnd = null;
-    ensureSrc(new URL(au.file, location.href).href);
+    ensureSrc(R2AM.map(new URL(au.file, location.href).href, window));
     withMeta(function () { A.currentTime = 0; playNow(); }); labels();
   }
   function endVocab() {   // 単体音声の終端: 停止して通し再生の状態へ戻す(自動再生しない)
@@ -431,8 +498,8 @@
     render(); labels(); loadSync();
   }
   function init() {
-    fetchJson('data/article.json').then(function (j) {
-      art = j;
+    Promise.all([fetchJson('data/article.json'), R2AM.load(window, new URL('../../webapp_proto_01/', location.href).href)]).then(function (rs) {
+      var j = rs[0]; art = j;
       $('jaTitle').textContent = art.title_ja; $('enTitle').textContent = art.topic_en;
       /* ===== rev01-k: 題の横の小サムネイル(article.thumbnailがあるときだけ。読込失敗は削除して従来表示) ===== */
       (function () {
@@ -476,7 +543,11 @@
   ['play', 'playing'].forEach(function (ev) { A.addEventListener(ev, kick); });
   ['pause', 'seeked', 'timeupdate', 'loadedmetadata', 'durationchange'].forEach(function (ev) { A.addEventListener(ev, tick); });
   A.addEventListener('ended', function () { if (mode === 'vocab') endVocab(); else tick(); });
-  A.addEventListener('error', function () { console.warn('audio error', A.error && A.error.code, A.src); });
+  A.addEventListener('error', function () {
+    console.warn('audio error', A.error && A.error.code, A.src);
+    var at = A.currentTime || 0, was = !A.paused, fr = R2AM.fallback(A.src, window);
+    if (fr) { A.src = fr; A.load(); if (at > 0) withMeta(function () { A.currentTime = at; if (was) playNow(); }); } else R2AM.release(A.src, window);
+  });
   ['wheel', 'touchmove'].forEach(function (ev) { window.addEventListener(ev, function () { lastUserScroll = Date.now(); }, { passive: true }); });
 
   init();
