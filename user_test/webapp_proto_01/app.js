@@ -40,7 +40,7 @@
   /* ARTICLE-LISTING-STATE-IMAGE-KARI-01: item(slug)は直URL・保存済み記事・ダウンロード済み・復習帳の「解決」用。一覧に出す記事は items のみ(unlisted_items=旧版[公開URL維持・一覧除外]は解決にだけ使い、
      一覧・新着・検索・おまかせ・連続再生の候補・ジャンル棚[byNew/listItems/genreCount]には使わない)。unlisted_items無し(旧catalog)でも従来どおり動く。 */
   function item(slug) {   // 入口用(自己完結): itemForReview と同じ解決のうち review_only===true 行だけ除く
-    var c = ST.cat, a = c.items.filter(function (x) { return x.slug === slug; })[0];
+    var c = ST.cat, a = c.items.filter(function (x) { return x && x.slug === slug; })[0];
     var r = a || (Array.isArray(c.unlisted_items) ? c.unlisted_items.filter(function (x) { return x && x.slug === slug; })[0] : undefined);
     return (r && r.review_only === true) ? undefined : r;
   }
@@ -50,11 +50,54 @@
   /* FINAL-UI W15: 復習専用の行の置き場所は catalog の新top-level key review_only_items(DESIGN_03: 旧版アプリが旧版として開く経路を作らないため unlisted_items には置かない)。
      itemForReview の解決順 = items → unlisted_items(legacy) → review_only_items。item() は review_only_items を見ない(入口制限は W13 のまま)。keyの無いcatalogは従来どおり。 */
   function itemForReview(slug) {
-    var c = ST.cat, a = c.items.filter(function (x) { return x.slug === slug; })[0];
+    var c = ST.cat, a = c.items.filter(function (x) { return x && x.slug === slug; })[0];
     var u = a || (Array.isArray(c.unlisted_items) ? c.unlisted_items.filter(function (x) { return x && x.slug === slug; })[0] : undefined);
     return u || (Array.isArray(c.review_only_items) ? c.review_only_items.filter(function (x) { return x && x.slug === slug; })[0] : undefined);
   }
   function fetchJson(u) { return fetch(u).then(function (r) { if (!r.ok) { var e = new Error(u + ' (' + r.status + ')'); e.status = r.status; throw e; } return r.json(); }); }   // e.status=HTTPの確定応答(404=不存在)。ネットワーク失敗/タイムアウトはstatusなし
+
+  /* ---------- 片方のlevelだけの記事(確認専用の試作=Standardのみ/Advancedのみ。APP-REVIEW-SINGLE-LEVEL-TRIAL-01 委任_03。原文 docs/pm/delegation_log/2026-12-14_APP-REVIEW-SINGLE-LEVEL-TRIAL-01_USER_01.md §3) ----------
+     記事が実際に持つlevel=lvsOf(slug)(確定した記事データ → 版情報data_v → catalog行の順)。選択中レベル(ST.level=アプリ全体の希望)をその記事が持たない時だけ、その記事の表示・再生は持つ方のlevel=effLv(slug)で行う。
+     std/advの両方を持つ記事では effLv(slug)===ST.level(従来と同一の挙動)。存在しないlevelのsync取得・描画・切替はしない。
+     1記事のcatalog行の不備(slug/title/genres/levelsの欠落等)はその記事だけを一覧から外して記録し(itemProblem/catItems/BAD)、一覧全体は表示する(正式catalogは全件が両levelを持つ=外れる記事は無い)。 */
+  var LVKEYS = ['std', 'adv'];
+  function lvObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function lvsOfArt(a) { var L = a && a.levels; return lvObj(L) ? LVKEYS.filter(function (k) { return lvObj(L[k]); }) : []; }   // article.json / catalog行 / data_v のlevels(object)を持つlevelだけ
+  function lvsOf(slug) {
+    var d = ART[slug], a = d && d.art ? lvsOfArt(d.art) : [];
+    if (a.length) return a;
+    var vi = VINFO[slug], dl = vi && vi.dv && vi.dv.levels;
+    if (lvObj(dl)) { var b = LVKEYS.filter(function (k) { return lvObj(dl[k]); }); if (b.length) return b; }
+    var it = ST.cat && item(slug); return it ? lvsOfArt(it) : [];
+  }
+  function hasLv(slug, lv) { var ls = lvsOf(slug); return !ls.length || ls.indexOf(lv) >= 0; }   // levelが分からない記事は従来どおり(切替を止めない)
+  function effLv(slug) { var ls = lvsOf(slug); return (!ls.length || ls.indexOf(ST.level) >= 0) ? ST.level : ls[0]; }
+  function lvChipText(slug) { var ls = lvsOf(slug); return LV[effLv(slug)] + (ls.length === 1 ? 'のみ' : ''); }   // 片方だけの記事は「Standardのみ」「Advancedのみ」
+  var BAD = {}, BADSEEN = {};   // BAD[key]={reason,title}: catalog行の不備でこの記事だけ一覧から外した記録(診断用。console.warnは同じ不備につき1回)
+  function itemProblem(x) {
+    if (!lvObj(x)) return 'item-not-object';
+    if (typeof x.slug !== 'string' || !x.slug) return 'no-slug';
+    if (typeof x.title_ja !== 'string') return 'no-title';
+    if (!Array.isArray(x.genres)) return 'no-genres';
+    if (!lvsOfArt(x).length) return 'no-levels';
+    return '';
+  }
+  function catItems() {   // 一覧・新着・検索・おまかせ・連続再生の候補。不備のある行だけ除く(ST.cat.itemsそのものは変えない)
+    var all = (ST.cat && Array.isArray(ST.cat.items)) ? ST.cat.items : [], ok = [], bad = {};
+    all.forEach(function (x, i) {
+      var p = itemProblem(x); if (!p) { ok.push(x); return; }
+      var k = (lvObj(x) && typeof x.slug === 'string' && x.slug) || ('#' + i);
+      bad[k] = { reason: p, title: (lvObj(x) && typeof x.title_ja === 'string') ? x.title_ja : '' };
+      if (!BADSEEN[k + '|' + p]) { BADSEEN[k + '|' + p] = 1; try { console.warn('WUL catalog item unusable (this article only is left out of the list)', k, p); } catch (e) { } }
+    });
+    BAD = bad; return ok;
+  }
+  function badItemsHtml() {   // 一覧から外した記事の表示(正式catalogでは常に空=何も出さない)
+    var ks = Object.keys(BAD); if (!ks.length) return '';
+    return '<div class="empty" data-bad-items="' + ks.length + '" role="note">表示できない記事が' + ks.length + '件あります(データの不整合): ' + ks.map(function (k) { return esc(BAD[k].title || k) + '(' + esc(BAD[k].reason) + ')'; }).join('、') + '</div>';
+  }
+  function mkSync(lvs, js) { var o = { std: [], adv: [] }; lvs.forEach(function (lv, i) { o[lv] = normSync(js[i]); }); return o; }   // 持たないlevelは空の同期(読み出しても落ちない)
+  function mkJaBy(art, lvs) { var o = { std: {}, adv: {} }; lvs.forEach(function (lv) { o[lv] = jaIndex(art.levels[lv]); }); return o; }
   /* ECUI B(承継実装1): player系の真値(音声URL・総尺・同期)は article.json / sync_*.json。catalogは一覧表示用(カード分数・検索)のみ。
      例外: カード等のクリック内で同期的に src設定+play() する必要がある(iOS)ため、記事が未取得の瞬間だけ catalog の値で暫定再生し、取得完了後に reconcileAudio() が article の値へ差し替える。 */
   function lvInfo(slug, lv) {
@@ -135,7 +178,8 @@
   }
   function cardSec(it, lv) {   // U2 K1: カード分数は data_v の total_sec(版の実長)から。無い/0は従来のtop-level値
     var vi = VINFO[it.slug], dl = vi && vi.dv && vi.dv.levels && vi.dv.levels[lv];
-    return (dl && dl.total > 0) ? dl.total : it.levels[lv].total_sec;
+    var cl = it.levels && it.levels[lv];   // 持たないlevelでも落とさない(0分)
+    return (dl && dl.total > 0) ? dl.total : ((cl && +cl.total_sec) || 0);
   }
   function thumbHtml(it, dur) {
     var h = 0; for (var i = 0; i < it.slug.length; i++) h = (h * 31 + it.slug.charCodeAt(i)) % 360;
@@ -143,7 +187,7 @@
     var u = thumbUrl(it);
     return '<div class="thumb" style="background:linear-gradient(135deg,hsl(' + h + ',72%,48%),hsl(' + (h + 14) + ',68%,20%))"><span class="fam">' + esc(it.family) + '</span>' + (it.approved === true || it.legacy === true ? '' : '<span class="k">仮</span>') +
       (u ? '<img src="' + u + '" alt="" loading="lazy" style="position:absolute;inset:0">' : '') +
-      (dur ? '<span class="dur">' + Math.round(cardSec(it, ST.level) / 60) + '分</span>' : '') + '</div>';
+      (dur ? '<span class="dur">' + Math.round(cardSec(it, effLv(it.slug)) / 60) + '分</span>' : '') + '</div>';
   }
   document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.closest('.thumb')) t.remove(); }, true);
 
@@ -239,12 +283,13 @@
   function buildSet(slug, buf, hex, mode, strict) {   // article(取得済みbuf)+syncを取得し検証 -> {set, ok, why}。ok=falseは使わない
     var base = '../' + slug + '/enduser/data/', art;
     try { art = JSON.parse(new TextDecoder('utf-8').decode(buf)); } catch (e) { return Promise.reject(new Error('article.json is not valid JSON')); }
-    if (!art || !art.levels || !art.levels.std || !art.levels.adv) return Promise.reject(new Error('article.json has no std/adv levels'));
+    var lvs = lvsOfArt(art);   // 持つlevelだけを取得・検証する(両方持つ記事は従来と同じ std→adv の2本)
+    if (!lvs.length) return Promise.reject(new Error('article.json has no std/adv levels'));
     var q = hex ? '?v=' + hex : '';
     var timed = !!strict;   // strict=差替え確認(旧い組を保持中)だけヘッダ待ちの上限を掛ける。初回取得は掛けない(委任_19 M1)
-    return Promise.all([fetchBuf(base + 'sync_std.json' + q, mode, timed), fetchBuf(base + 'sync_adv.json' + q, mode, timed)]).then(function (sb) {
+    return Promise.all(lvs.map(function (lv) { return fetchBuf(base + 'sync_' + lv + '.json' + q, mode, timed); })).then(function (sb) {
       return Promise.all(sb.map(function (b, i) {
-        var lv = i ? 'adv' : 'std', L = art.levels[lv], j; try { j = JSON.parse(new TextDecoder('utf-8').decode(b)); } catch (e) { return { lv: lv, ok: false, why: 'sync-json', j: null }; }
+        var lv = lvs[i], L = art.levels[lv], j; try { j = JSON.parse(new TextDecoder('utf-8').decode(b)); } catch (e) { return { lv: lv, ok: false, why: 'sync-json', j: null }; }
         if (L && /^[0-9a-f]{64}$/.test(String(L.sync_sha256 || ''))) return shaHex(b).then(function (h) { return { lv: lv, j: j, full: true, ok: !h || h === L.sync_sha256, why: 'sync-sha' }; });
         return { lv: lv, j: j, full: false, ok: syncShapeOk(L, j), why: 'sync-shape' };
       }));
@@ -254,7 +299,7 @@
       return (needCat ? freshCatSha(slug, timed).then(function (c2) { if (c2 && c2 === hex) { ARTCS[slug] = c2; return null; } return { why: 'article-stale-vs-catalog' }; }) : Promise.resolve(bad)).then(function (bad2) {   // 委任_12 W6: catalogが古いだけ(開きっぱなし等)なら再取得して一致を確認=恒常エラーにしない
         if (bad2) return { ok: false, why: bad2.why };
         cs = ARTCS[slug];
-        var d = { art: art, sha: hex, sync: { std: normSync(ys[0].j), adv: normSync(ys[1].j) }, jaBy: { std: jaIndex(art.levels.std), adv: jaIndex(art.levels.adv) } };
+        var d = { art: art, sha: hex, sync: mkSync(lvs, ys.map(function (y) { return y.j; })), jaBy: mkJaBy(art, lvs) };
       if (hex && cs && hex !== cs) { ST.warn.push(slug); if (DEV) toast('元データが更新されています(' + slug + ')。同期のずれに注意'); else { try { console.warn('WUL article data differs from catalog (non-DEV: not shown to user)', slug); } catch (e) { } } }   // 既存: H1で全文確認できた組のみここへ来る(catalogが古い場合)
         return { ok: true, set: d };
       });
@@ -277,17 +322,17 @@
         return shaHex(buf).then(function (h) {
           if (!h || h !== dv.sha) return { ok: false, why: 'v-sha-mismatch' };
           var art; try { art = JSON.parse(new TextDecoder('utf-8').decode(buf)); } catch (e) { return { ok: false, why: 'v-article-json' }; }
-          if (!art || !art.levels || !art.levels.std || !art.levels.adv) return { ok: false, why: 'v-article-levels' };
+          var lvs = lvsOfArt(art); if (!lvs.length) return { ok: false, why: 'v-article-levels' };   // 持つlevelだけを取得・検証(両方持つ記事は従来と同じ2本)
           var lvk = Object.keys(dv.levels || {}); for (var li = 0; li < lvk.length; li++) { var am = art.levels[lvk[li]]; if (!am || am.main !== dv.levels[lvk[li]].main) return { ok: false, why: 'v-main-mismatch' }; }   /* 委任_25 M1: data_vの音声path==版別article.jsonの同レベルmain。不一致=組と音声が別版の疑い=fail-closed */
-          return Promise.all([fetchBuf(dir + 'sync_std.json', mode, timed), fetchBuf(dir + 'sync_adv.json', mode, timed)]).then(function (sb) {
+          return Promise.all(lvs.map(function (lv) { return fetchBuf(dir + 'sync_' + lv + '.json', mode, timed); })).then(function (sb) {
             return Promise.all(sb.map(function (b, i) {
-              var lv = i ? 'adv' : 'std', L = art.levels[lv], j; try { j = JSON.parse(new TextDecoder('utf-8').decode(b)); } catch (e) { return { ok: false, why: 'v-sync-json' }; }
+              var lv = lvs[i], L = art.levels[lv], j; try { j = JSON.parse(new TextDecoder('utf-8').decode(b)); } catch (e) { return { ok: false, why: 'v-sync-json' }; }
               if (L && /^[0-9a-f]{64}$/.test(String(L.sync_sha256 || ''))) return shaHex(b).then(function (hh) { return { j: j, ok: !hh || hh === L.sync_sha256, why: 'v-sync-sha' }; });
               return { j: j, ok: syncShapeOk(L, j), why: 'v-sync-shape' };
             })).then(function (ys) {
               var bad = ys.filter(function (y) { return !y.ok; })[0];
               if (bad) return { ok: false, why: bad.why };
-              return { ok: true, set: { art: art, sha: dv.sha, dv: dv, sync: { std: normSync(ys[0].j), adv: normSync(ys[1].j) }, jaBy: { std: jaIndex(art.levels.std), adv: jaIndex(art.levels.adv) } } };
+              return { ok: true, set: { art: art, sha: dv.sha, dv: dv, sync: mkSync(lvs, ys.map(function (y) { return y.j; })), jaBy: mkJaBy(art, lvs) } };
             });
           });
         });
@@ -364,9 +409,10 @@
       ARTP[slug] = fetch(base + 'article.json').then(function (r) { if (!r.ok) { var e = new Error('article.json ' + r.status); e.status = r.status; throw e; } return r.arrayBuffer(); }).then(function (buf) {
         return shaHex(buf).then(function (hex) {
           var q = hex ? '?v=' + hex : '';
-          return Promise.all([fetchJson(base + 'sync_std.json' + q), fetchJson(base + 'sync_adv.json' + q)]).then(function (sy) {
-            var art = JSON.parse(new TextDecoder('utf-8').decode(buf));
-            var d = { art: art, sha: hex, sync: { std: normSync(sy[0]), adv: normSync(sy[1]) }, jaBy: { std: jaIndex(art.levels.std), adv: jaIndex(art.levels.adv) } };
+          var art = JSON.parse(new TextDecoder('utf-8').decode(buf)), lvs = lvsOfArt(art);   // 持つlevelだけを取得(両方持つ記事は従来と同じ std→adv の2本)
+          if (!lvs.length) throw new Error('article.json has no std/adv levels');
+          return Promise.all(lvs.map(function (lv) { return fetchJson(base + 'sync_' + lv + '.json' + q); })).then(function (sy) {
+            var d = { art: art, sha: hex, sync: mkSync(lvs, sy), jaBy: mkJaBy(art, lvs) };
             ART[slug] = d;
             if (hex && it && it.article_sha256 && hex !== it.article_sha256 && !(VINFO[slug] && VINFO[slug].dv)) { ST.warn.push(slug);   /* U2 K2: data_v版の記事は版別が正=旧top-level shaとの差は警告しない */ if (DEV) toast('元データが更新されています(' + slug + ')。同期のずれに注意'); else { try { console.warn('WUL article data differs from catalog (non-DEV: not shown to user)', slug); } catch (e) { } } }
             return d;
@@ -446,7 +492,7 @@
   function startPlay(slug, o) {   // クリックのイベント内で同期的に src設定+play(iOS対策)。再生レベルは常に選択中レベル
     o = o || {};
     var it = item(slug); if (!it) return;
-    var lv = ST.level, url = audioUrl(slug, lv);
+    var lv = effLv(slug), url = audioUrl(slug, lv);   // 選択中レベルをその記事が持たない時だけ、持つ方のlevelで再生(両方持つ記事は従来どおり選択中レベル)
     if (cur && cur.loaded && (cur.slug !== slug || cur.level !== lv)) persistPos(true);   // 切替前に元の記事/レベルの位置を保存
     delete ARTRST[slug]; delete ALIGNED[posKey(slug, lv)];
     var same = stripQ(A.src) === stripQ(url) && !A.error;   // 音声エラー(metadataが来ない)の音声は「同じ」とせず読み込み直す(再生し直しで位置が保存される。委任_19)
@@ -484,12 +530,12 @@
   }
   function playFrom(slug, t) {   // 「ここから再生」: 選択位置(表示中レベルの正しい位置)から通常再生。以降も継続
     follow = true; lastUserScroll = 0; stopItemAudio(); clearManual('resume');
-    if (isCur(slug) && cur.level === ST.level) { cur.seekPend = false; cur.startAt = t; A.currentTime = t; playNow(); tick(); }   // startAt=利用者が選んだ位置(取得後の文頭合わせ直しが上書きしない。委任_19 R3)
+    if (isCur(slug) && cur.level === effLv(slug)) { cur.seekPend = false; cur.startAt = t; A.currentTime = t; playNow(); tick(); }   // startAt=利用者が選んだ位置(取得後の文頭合わせ直しが上書きしない。委任_19 R3)
     else startPlay(slug, { at: t });
   }
   function playFromStart(slug) {   // 「始めから聞く」(WEBAPP-PLAY-FROM-START-BUTTON-01・DEV): 既存のplayFrom/startPlayと同じ再生制御で現在記事・現在レベルを0:00から。保存位置より優先・速度/字幕は不変
     follow = true; lastUserScroll = 0; solo = null; stopItemAudio(); clearManual('resume');
-    if (isCur(slug) && cur.level === ST.level) {
+    if (isCur(slug) && cur.level === effLv(slug)) {
       if (!NATIVE_ART) { ARTRST[slug] = true; if (ARTPEND[slug]) swapArt(slug, ARTPEND[slug]); else refreshArt(slug, true).then(function () { if (ARTPEND[slug] && isCur(slug) && (A.currentTime || 0) < 1) swapArt(slug, ARTPEND[slug]); }); }   // 「始めから聞く」は保持の解除契機(原文:36/:55・iOS adapterと同規則)。保留中の新しい組があれば先に反映し、無ければ確認して頭から再生中のうちに反映
       cur.startAt = 0; cur.seekPend = false; savePos(slug, cur.level, 0);
       if (A.readyState >= 1) A.currentTime = 0; else onMeta(function () { A.currentTime = 0; });
@@ -506,7 +552,7 @@
     var prev = cur.slug, wasHere = route.name === 'player' && route.arg === prev;
     startPlay(cur.queue[n], { queue: cur.queue, qi: n, at: 0 });
     if (wasHere) location.hash = '#/player/' + cur.queue[n];   // 視聴ページで聴いていた場合は次の記事の視聴ページへ追従
-    toast('連続再生: 次は「' + ((item(cur.queue[n]) || {}).title_ja || '') + '」(' + LV[ST.level] + ')');
+    toast('連続再生: 次は「' + ((item(cur.queue[n]) || {}).title_ja || '') + '」(' + LV[effLv(cur.queue[n])] + ')');
     return true;
   }
   A.addEventListener('ended', function () { if (cur) savePos(cur.slug, cur.level, 0); if (!nextInQueue()) { sweepArt(); refresh(); } });
@@ -517,7 +563,7 @@
     if (cur && cur.loaded) persistPos(true);   // 切替前のレベルの位置を、そのレベル用に保存
     ST.level = next; lsSet(K_LEVEL, next); clearManual('level'); if (cur) delete ARTRST[cur.slug];   // レベル切替=もう一方のレベルの続きへ戻る(保持規則を元に戻す)
     var p = Promise.resolve();
-    if (cur && A.src && cur.level !== next) {   // 読込済みの音声がある場合: 一時停止し、相手レベルの「保存位置(無ければ先頭)」で待機
+    if (cur && A.src && cur.level !== next && hasLv(cur.slug, next)) {   // 再生中の記事がnextを持たない(片方だけの記事)時は、その記事は持つlevelのまま   // 読込済みの音声がある場合: 一時停止し、相手レベルの「保存位置(無ければ先頭)」で待機
       var c = cur, at = savedPos(c.slug, next), was = !A.paused;
       A.pause(); c.level = next; c.loaded = false; c.seekPend = at > 1; activeUnit = null;
       pfMainYield(audioUrl(c.slug, next)); A.src = audioUrl(c.slug, next); A.load(); setRate();
@@ -534,16 +580,17 @@
   }
 
   /* ---------- 描画: 共通部品 ---------- */
-  function lvSeg(id, small) {
+  function lvSeg(id, small, slug) {   // slug指定(記事ページ)=その記事が持たないlevelのボタンは選べない(disabled)
+    var have = slug ? lvsOf(slug) : null, on = slug ? effLv(slug) : ST.level;
     return '<div class="lvseg' + (small ? ' sm' : '') + '" id="' + id + '" role="group" aria-label="レベル選択">' +
-      ['std', 'adv'].map(function (k) { return '<button type="button" data-lv="' + k + '" aria-pressed="' + (ST.level === k) + '">' + (k === 'std' ? IC.bars3 : IC.bars4) + LV[k] + '</button>'; }).join('') + '</div>';
+      ['std', 'adv'].map(function (k) { var off = have && have.length && have.indexOf(k) < 0; return '<button type="button" data-lv="' + k + '" aria-pressed="' + (on === k) + '"' + (off ? ' disabled aria-disabled="true" title="この記事にはありません"' : '') + '>' + (k === 'std' ? IC.bars3 : IC.bars4) + LV[k] + '</button>'; }).join('') + '</div>';
   }
   function topBar(o) {
     o = o || {};
     return '<div class="top"><div class="side">' + (o.back ? '<button class="iconbtn backbtn" data-back aria-label="戻る"><span class="ba" aria-hidden="true">&#8249;</span><span class="bl">戻る</span></button>' : '') + '</div><div class="logo">' + LOGO + '<b>eigo-radio</b></div><div class="side"><button class="iconbtn q" id="helpbtn" aria-label="使い方(チュートリアル)を表示">?</button></div></div>';
   }
   function chips(it) {
-    return '<div class="chips"><span class="chip">' + esc(it.genres[0]) + '</span><span class="chip lv' + (ST.level === 'adv' ? 'adv' : '') + '" data-lvchip>' + LV[ST.level] + '</span></div>';
+    return '<div class="chips"><span class="chip">' + esc(it.genres[0]) + '</span><span class="chip lv' + (effLv(it.slug) === 'adv' ? 'adv' : '') + '" data-lvchip="' + esc(it.slug) + '">' + lvChipText(it.slug) + '</span></div>';
   }
   /* ---------- お気に入り(♡) USER-TEST-FEEDBACK ⑤基本機能(2026-11-25 ユーザー決定): 端末内保存のみ(新キー wut01.fav.v1 = {schema:1, items:[{slug, addedAt}]}、順序=追加順)。
      サーバー送信・集計・端末間同期はしない。復習帳(wut01.review.v1)・保存表現(wut01.saved)とは別キーで既存データに触れない。
@@ -580,10 +627,17 @@
     return '<article class="card' + (isCur(it.slug) ? ' now' : '') + '" data-open="' + it.slug + '" data-q="' + (queueName || '') + '" tabindex="0">' +
       '<div class="cgrid">' + thumbHtml(it, true) + '<div class="cmain"><h4>' + esc(it.title_ja) + '</h4>' + chips(it) + '</div>' +
       '<div class="acts"><button type="button" class="cardfav" data-fav="' + it.slug + '" data-ttl="' + esc(it.title_ja) + '" aria-pressed="' + (fv ? 'true' : 'false') + '" aria-label="' + esc(favLabel(it.title_ja, fv)) + '">' + FAV_HEART + '</button>' +
-      '<button type="button" class="cardplay' + (on ? ' on' : '') + '" data-play="' + it.slug + '" data-q="' + (queueName || '') + '" aria-label="' + esc(it.title_ja) + ' を' + LV[ST.level] + 'で' + (on ? '一時停止' : '再生') + '">' + (on ? IC.pause : IC.play) + '</button></div>' +
+      '<button type="button" class="cardplay' + (on ? ' on' : '') + '" data-play="' + it.slug + '" data-q="' + (queueName || '') + '" aria-label="' + esc(it.title_ja) + ' を' + LV[effLv(it.slug)] + 'で' + (on ? '一時停止' : '再生') + '">' + (on ? IC.pause : IC.play) + '</button></div>' +
       '<p class="sum">' + esc(it.summary_ja) + '</p></div></article>';
   }
-  function byNew() { return ST.cat.items.slice().sort(function (a, b) { return (b.added_ts - a.added_ts) || (a.slug < b.slug ? -1 : 1); }); }
+  function safeCard(it, q) {   // 1件の描画失敗はその記事だけ「表示できません」にして、一覧全体は出す(失敗は記録)
+    try { return cardHtml(it, q); } catch (e) {
+      var k = (it && typeof it.slug === 'string' && it.slug) || '?'; BAD[k] = { reason: 'render-error: ' + String(e && e.message || e).slice(0, 80), title: (it && typeof it.title_ja === 'string') ? it.title_ja : '' };
+      try { console.warn('WUL card render failed (this article only)', k, e); } catch (e2) { }
+      return '<article class="card" data-bad-card="' + esc(k) + '"><div class="cmain"><h4>' + esc((it && it.title_ja) || k) + '</h4><p class="sum">この記事は表示できません(データの不整合)</p></div></article>';
+    }
+  }
+  function byNew() { return catItems().sort(function (a, b) { return (b.added_ts - a.added_ts) || (a.slug < b.slug ? -1 : 1); }); }
 
   /* ---------- 画面: ホーム ---------- */
   function viewHome() {
@@ -594,14 +648,14 @@
       '<section class="omakase" id="omakase"><span class="pill">おまかせラジオ</span><p>新着記事からランダムに連続再生</p>' +
       '<button type="button" class="bigbtn" id="omakase-btn" data-omakase>' + IC.play + '<span><span data-lvname2>' + LV[ST.level] + '</span>で再生</span></button></section>' +
       '<div class="sh"><h3>新着エピソード</h3><a href="#/list?g=all">すべて見る &#8250;</a></div>' +
-      '<div class="cards">' + items.map(function (it) { return cardHtml(it, 'home'); }).join('') + '</div>';
+      '<div class="cards">' + items.map(function (it) { return safeCard(it, 'home'); }).join('') + '</div>' + badItemsHtml();
   }
   /* ---------- 画面: 記事を探す ---------- */
-  function genreCount(g) { return ST.cat.items.filter(function (x) { return x.genres.indexOf(g) >= 0; }).length; }
+  function genreCount(g) { return catItems().filter(function (x) { return x.genres.indexOf(g) >= 0; }).length; }
   function viewSearch() {
     return topBar() + '<h2 style="margin:4px 0 10px;color:var(--navy)">記事を探す</h2>' +
       '<label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" type="search" placeholder="タイトル・概要・キーワードで検索" autocomplete="off" aria-label="キーワード検索"></label>' +
-      '<div id="qres"></div><div id="browse"><div class="rows"><a class="row all" href="#/list?g=all">すべての記事<small>' + ST.cat.items.length + '件 &#8250;</small></a></div>' +
+      '<div id="qres"></div><div id="browse"><div class="rows"><a class="row all" href="#/list?g=all">すべての記事<small>' + catItems().length + '件 &#8250;</small></a></div>' +
       '<div class="sh"><h3>ジャンル</h3></div><div class="rows">' +
       ST.cat.genres.map(function (g, i) { var n = genreCount(g); return '<a class="row" href="#/list?g=' + i + '">' + esc(g) + '<small>' + (n ? n + '件' : '準備中') + ' &#8250;</small></a>'; }).join('') + '</div>' +
       '<p class="lvnote">記事は主ジャンルと、内容上明確な場合は副ジャンルの両方に表示されます</p></div>';
@@ -610,14 +664,14 @@
   function doSearch(q) {
     var terms = norm(q).split(/\s+/).filter(Boolean), res = $('qres'), br = $('browse');
     if (!terms.length) { res.innerHTML = ''; br.classList.remove('hide'); return; }
-    var hit = byNew().filter(function (it) { var hay = norm([it.title_ja, it.title_en, it.summary_ja, it.keywords.join(' ')].join(' ')); return terms.every(function (t) { return hay.indexOf(t) >= 0; }); });
+    var hit = byNew().filter(function (it) { var hay = norm([it.title_ja, it.title_en, it.summary_ja, (Array.isArray(it.keywords) ? it.keywords : []).join(' ')].join(' ')); return terms.every(function (t) { return hay.indexOf(t) >= 0; }); });
     br.classList.add('hide');
-    res.innerHTML = '<div class="sh" style="margin-top:12px"><h3>検索結果 ' + hit.length + '件</h3></div>' + (hit.length ? '<div class="cards">' + hit.map(function (it) { return cardHtml(it, 'search'); }).join('') + '</div>' : '<div class="empty">該当する記事がありません</div>');
+    res.innerHTML = '<div class="sh" style="margin-top:12px"><h3>検索結果 ' + hit.length + '件</h3></div>' + (hit.length ? '<div class="cards">' + hit.map(function (it) { return safeCard(it, 'search'); }).join('') + '</div>' : '<div class="empty">該当する記事がありません</div>');
   }
   /* ---------- 画面: お気に入り記事(マイページ→) USER-TEST-FEEDBACK ⑤基本機能(原文「お気に入り記事一覧・マイページからを基本」)。登録が新しい順。カタログ外(非掲載)の保存は表示せず保持(再掲載で復活)。
      一覧内で♡を外してもカードはその場に残す(誤タップで消えない・もう一度押せば戻る)。次に開いた時に反映。サーバー送信・端末間同期はない(端末内のみ)旨を明記 ---------- */
   function favItems() {
-    var m = {}; ST.cat.items.forEach(function (x) { m[x.slug] = x; });
+    var m = {}; catItems().forEach(function (x) { m[x.slug] = x; });
     return FAV.map(function (f, i) { return { f: f, i: i }; }).sort(function (ra, rb) { return (rb.f.addedAt - ra.f.addedAt) || (rb.i - ra.i); })
       .map(function (r) { return m[r.f.slug]; }).filter(Boolean);
   }
@@ -625,7 +679,7 @@
     var items = favItems();
     return topBar({ back: true }) + '<h2 style="margin:4px 0 4px;color:var(--navy)">お気に入り記事<small style="font-size:13px;color:var(--muted);margin-left:8px">' + items.length + '件</small></h2>' +
       '<p class="lvnote" style="margin-top:0">この端末にだけ保存されています(別の端末へは引き継がれません)。登録が新しい順に表示します。</p>' +
-      (items.length ? '<div class="cards">' + items.map(function (it) { return cardHtml(it, 'fav'); }).join('') + '</div>' : '<div class="empty">お気に入りの記事はまだありません<br>記事一覧のハート(♡)を押すと、ここに登録されます</div>');
+      (items.length ? '<div class="cards">' + items.map(function (it) { return safeCard(it, 'fav'); }).join('') + '</div>' : '<div class="empty">お気に入りの記事はまだありません<br>記事一覧のハート(♡)を押すと、ここに登録されます</div>');
   }
   /* ---------- 画面: 一覧 ---------- */
   function listItems(g) { return byNew().filter(function (it) { return g === 'all' || it.genres.indexOf(ST.cat.genres[+g]) >= 0; }); }
@@ -634,7 +688,7 @@
     return topBar({ back: true }) + '<h2 style="margin:4px 0 4px;color:var(--navy)">' + esc(title) + '<small style="font-size:13px;color:var(--muted);margin-left:8px">' + items.length + '件' + '' + '</small></h2>' +
       '<div class="seqbtns"><button type="button" class="bigbtn" data-seq="new" data-g="' + g + '">' + IC.play + '新着順で連続再生</button><button type="button" class="bigbtn ghost" data-seq="rand" data-g="' + g + '">' + IC.play + 'ランダムで連続再生</button></div>' +
       '<p class="lvnote" style="margin-top:-6px">連続再生も選択中のレベル(<b data-lvname>' + LV[ST.level] + '</b>)で再生します</p>' +
-      (items.length ? '<div class="cards">' + items.map(function (it) { return cardHtml(it, 'list:' + g); }).join('') + '</div>' : '<div class="empty">このジャンルの記事は準備中です</div>');
+      (items.length ? '<div class="cards">' + items.map(function (it) { return safeCard(it, 'list:' + g); }).join('') + '</div>' + badItemsHtml() : '<div class="empty">このジャンルの記事は準備中です</div>' + badItemsHtml());
   }
   /* ---------- 画面: 復習帳 / マイページ ---------- */
   function basesFor(slug) {
@@ -847,9 +901,10 @@
   }
   function viewPlayer(slug) {
     var it = item(slug); if (!it) return topBar({ back: true }) + '<div class="empty">記事が見つかりません</div>';
+    if (itemProblem(it)) return topBar({ back: true }) + '<div class="empty">この記事は表示できません(データの不整合: ' + esc(itemProblem(it)) + ')</div>';   // 委任_03: catalog行の不備はその記事の画面だけで止める(一覧・他記事は影響なし)
     return topBar({ back: true }) +
-      '<div class="ptitle">' + thumbHtml(it, false) + '<div><h1>' + esc(it.title_ja) + '</h1><p class="en">' + esc(it.title_en) + '</p><div class="chips"><span class="chip">' + esc(it.genres[0]) + (it.approved === true || it.legacy === true ? '' : '<span class="kari">仮</span>') + '</span><span class="chip lv' + (ST.level === 'adv' ? 'adv' : '') + '" data-lvchip>' + LV[ST.level] + '</span></div></div></div>' +
-      '<div id="pnotice"></div>' + lvSeg('lvseg-player') + '<div class="nowlv" id="nowlv"></div>' +
+      '<div class="ptitle">' + thumbHtml(it, false) + '<div><h1>' + esc(it.title_ja) + '</h1><p class="en">' + esc(it.title_en) + '</p><div class="chips"><span class="chip">' + esc(it.genres[0]) + (it.approved === true || it.legacy === true ? '' : '<span class="kari">仮</span>') + '</span><span class="chip lv' + (effLv(slug) === 'adv' ? 'adv' : '') + '" data-lvchip="' + esc(slug) + '">' + lvChipText(slug) + '</span></div></div></div>' +
+      '<div id="pnotice"></div>' + lvSeg('lvseg-player', false, slug) + '<div class="nowlv" id="nowlv"></div>' +
       modeSegHtml('modeseg') +
       '<div class="fsrow" id="fsrow"><button type="button" class="fsbtn" id="fsbtn" data-fromstart aria-label="この記事を始めから聞く">&#9654; 始めから聞く</button></div>' + dlSlotHtml(slug) +
       '<div id="pcontent"><div class="empty">読み込み中…</div></div>' +
@@ -859,7 +914,7 @@
   var NATIVE_LINK_ABS_OK = false;   /* U2 M-3: native(Capacitor)の完全版リンクの開き先をシミュレータ/エミュレータで未確認=既定は隠す。確認できたらtrue(pagesBaseで絶対化) */
   function pagesBaseOf() { return (window.EIGO_HOST_CONFIG && window.EIGO_HOST_CONFIG.pagesBase) || location.href; }
   function fullLinkHtml(slug) {   // U2 K3: 旧版と新版が分かれた記事(data_v.sha!=top-level sha)は、版別ページ(page:true)が出るまで隠す
-    var vi = VINFO[slug], dv = vi && vi.dv, lv = ST.level, rel;
+    var vi = VINFO[slug], dv = vi && vi.dv, lv = effLv(slug), rel;
     var split = !!(dv && vi.sha && dv.sha !== vi.sha);
     if (split && dv.page !== true) return '';
     rel = (dv && dv.page === true) ? '../' + slug + '/enduser/v/' + dv.sha.slice(0, 16) + '/index.html?lv=' + lv : '../' + slug + '/enduser/index.html?lv=' + lv;
@@ -923,7 +978,7 @@
   /* A-9 学ぶ: Key Phraseとその他のPhrase/Wordを同一コーナーに統合(同じ表現は1項目に統合) */
   function learnHtml(slug, L, art) {
     var out = '';
-    function isSaved(en) { return store.isSaved(slug, ST.level, en); }
+    function isSaved(en) { return store.isSaved(slug, effLv(slug), en); }
     buildPWI(slug, L, art);
     if (PWI.length) {
       out += '<section class="secbox pw" id="pwbox"><h3>Phrase / Word<small>Key Phraseを含む</small></h3>' + PWI.map(function (x, i) {
@@ -956,7 +1011,8 @@
   function renderContent() {
     var el = $('pcontent'), slug = route.arg; if (!el) return;
     var d = ART[slug]; if (!d) return;
-    var L = d.art.levels[ST.level];
+    var L = d.art.levels[effLv(slug)];
+    if (!lvObj(L)) { el.innerHTML = '<div class="empty">この記事は表示できません(データの不整合: 表示するレベルがありません)</div>'; try { console.warn('WUL article has no usable level', slug); } catch (e) { } return; }
     var n = $('pnotice'); if (n) n.innerHTML = d.art.notice ? '<div class="notice">' + esc(d.art.notice) + '</div>' : '';
     manual = null; ST.sel = null; closeBubble(true);
     if (ST.mode === 'listen') buildPWI(slug, L, d.art);
@@ -969,10 +1025,10 @@
     placePanel(true); updateActive(true); updateCaption();
     pfSync();
   }
-  function hasJa(slug) { var d = ART[slug]; return !!(d && Object.keys(d.jaBy[ST.level]).length); }
+  function hasJa(slug) { var d = ART[slug]; return !!(d && Object.keys(d.jaBy[effLv(slug)]).length); }
   function buildUnits(slug, L) {   // A-4: 全音声区間(文/Key Phrase/導入ナレーション)の時間帯と表示要素の対応
     var u = [], by = {}, root = $('pcontent');
-    syncOf(slug, ST.level).forEach(function (s) { by[s.sid] = s; });
+    syncOf(slug, effLv(slug)).forEach(function (s) { by[s.sid] = s; });
     Object.keys(sentEls).forEach(function (sid) { var s = by[sid]; if (s) u.push({ kind: 'sent', key: sid, start: s.start, end: s.end, el: sentEls[sid] }); });
     L.parts.forEach(function (p, i) {
       if (p.kind !== 'fixed' && p.kind !== 'kp') return;
@@ -1011,7 +1067,7 @@
   function updateActive(force) {
     if (route.name !== 'player') return;
     var slug = route.arg, u = null;
-    if (ST.mode === 'listen' && isCur(slug) && cur.level === ST.level && (A.currentTime > 0 || !A.paused)) u = findUnit(A.currentTime || 0);
+    if (ST.mode === 'listen' && isCur(slug) && cur.level === effLv(slug) && (A.currentTime > 0 || !A.paused)) u = findUnit(A.currentTime || 0);
     var ph = u && u.kind === 'kp' ? ((u.enEnd != null && A.currentTime < u.enEnd) ? 'en' : 'tx') : null;   // Key Phrase: 英語表現/日本語訳の読み上げ中を行単位で(強調クラスは単一.hl+data-ph)
     if (u !== activeUnit || force || ph !== activePh) {
       var moved = u !== activeUnit || force;
@@ -1038,13 +1094,13 @@
   }
   function syncView() { renderActive(); updateCaption(); }
   var CAP_PH = '文をタップすると日本語訳を表示します', CAP_NONE = 'この文の日本語補助訳はありません', CAP_NOART = 'この記事には日本語補助訳がありません';
-  function sidAtTime(slug, t) { var r = null; syncOf(slug, ST.level).forEach(function (s) { if (t >= s.start && t < s.end) r = s.sid; }); return r; }
+  function sidAtTime(slug, t) { var r = null; syncOf(slug, effLv(slug)).forEach(function (s) { if (t >= s.start && t < s.end) r = s.sid; }); return r; }
   function updateCaption() {   // 原文§1-1: 日本語キャプチャは画面下部dockの最上段(高さ予約でガタつき防止)。聴く/学ぶ両方で表示
     var el = $('jacap'); if (!el || route.name !== 'player') return;
     var d = ART[route.arg], sid = null;
     if (ST.mode === 'listen') sid = manual ? manual.sid : audioSid;   // 手動選択が優先(原文§2-1)
-    else if (isCur(route.arg) && cur.level === ST.level && (A.currentTime > 0 || !A.paused)) sid = sidAtTime(route.arg, A.currentTime);   // 学ぶ: 再生位置の文
-    var jp = sid && d ? d.jaBy[ST.level][sid] : '', txt = jp || (sid ? CAP_NONE : (d && !hasJa(route.arg) ? CAP_NOART : CAP_PH));
+    else if (isCur(route.arg) && cur.level === effLv(route.arg) && (A.currentTime > 0 || !A.paused)) sid = sidAtTime(route.arg, A.currentTime);   // 学ぶ: 再生位置の文
+    var jp = sid && d ? d.jaBy[effLv(route.arg)][sid] : '', txt = jp || (sid ? CAP_NONE : (d && !hasJa(route.arg) ? CAP_NOART : CAP_PH));
     capSid = sid || null;
     var cap = el.querySelector('.cap'); if (!cap) { cap = document.createElement('span'); cap.className = 'cap'; el.appendChild(cap); }
     if (cap.textContent !== txt) { cap.textContent = txt; el.scrollTop = 0; }
@@ -1115,7 +1171,7 @@
   var solo = null;
   function playSolo(slug, sd) {
     solo = null; playFrom(slug, sd.start);
-    solo = { slug: slug, level: ST.level, sid: sd.sid, start: sd.start, end: sd.end, armed: false, at: Date.now() };
+    solo = { slug: slug, level: effLv(slug), sid: sd.sid, start: sd.start, end: sd.end, armed: false, at: Date.now() };
   }
   function soloCheck() {
     if (!solo) return;
@@ -1188,7 +1244,7 @@
     var want = {}, wantMainUrl = null, impl = pfImpl(), onPlayer = route && route.name === 'player' && !tutOn, slug = onPlayer && item(route.arg) ? route.arg : null;   // W13 ②: item()で解決できない記事(review_only含む)は先読みしない
     if (onPlayer && ART[slug]) {
       if (ST.mode === 'learn' && !pfBlobFail && PWI && PWI.length) PWI.forEach(function (x) { if (x && x.audio && x.audio.url && x.audio.start == null) want[x.audio.url] = 1; });
-      wantMainUrl = audioUrl(slug, ST.level);
+      wantMainUrl = audioUrl(slug, effLv(slug));
     }
     Object.keys(pfClip).forEach(function (u) {   // 完了済みは同じ記事・レベルの範囲で保持(learn<->listen往復で再取得しない)。未完了は不要なら中止
       var c = pfClip[u], keep = false;
@@ -1263,10 +1319,10 @@
   function updatePlayerUI() {
     if (route.name !== 'player') return;
     var slug = route.arg, it = item(slug); if (!it) return;
-    var on = isCur(slug) && cur.level === ST.level, d = on ? (isFinite(A.duration) && A.duration > 0 ? A.duration : lvTotal(slug, ST.level)) : lvTotal(slug, ST.level);
+    var on = isCur(slug) && cur.level === effLv(slug), d = on ? (isFinite(A.duration) && A.duration > 0 ? A.duration : lvTotal(slug, effLv(slug))) : lvTotal(slug, effLv(slug));
     var playing = on && !A.paused;
     var sk = $('seek'); if (!sk) return;
-    var sp = on ? 0 : savedPos(slug, ST.level);
+    var sp = on ? 0 : savedPos(slug, effLv(slug));
     if (document.activeElement !== sk) sk.value = on && d ? Math.min(1000, Math.round(A.currentTime / d * 1000)) : (d ? Math.round(sp / d * 1000) : 0);
     sk.disabled = !on;
     $('tcur').textContent = fmt(on ? A.currentTime : sp); $('ttot').textContent = fmt(d);
@@ -1276,11 +1332,12 @@
     var rs = $('ratespd'); if (rs) { if (document.activeElement !== rs || +rs.value !== ST.rate) rs.value = String(ST.rate); rs.setAttribute('aria-valuetext', '再生速度 ' + rtxt); }
     var rv = $('rateval'); if (rv) rv.textContent = rtxt;
     var rr = $('ratereset'); if (rr) rr.classList.toggle('on', ST.rate === 1);
-    var chip = '<span class="chip lv' + (ST.level === 'adv' ? 'adv' : '') + '">' + LV[ST.level] + '</span>';
+    var chip = '<span class="chip lv' + (effLv(slug) === 'adv' ? 'adv' : '') + '">' + lvChipText(slug) + '</span>';
     $('nowlv').innerHTML = on ? ('再生中のレベル: ' + chip) : (chip + (sp > 1 ? ' 前回の続き(' + fmt(sp) + ')から再生します <button type="button" class="linkbtn" data-restart="1">最初から</button>' : ' 先頭から再生します'));
   }
   function enterPlayer(slug) {
     if (!item(slug)) return;   // W13 ②: 「記事が見つかりません」表示のページは記事データを取得・描画しない(review_only行の縮約データをプレイヤーに載せない)
+    if (itemProblem(item(slug))) return;   // 委任_03: catalog行の不備な記事も取得・描画しない: 「記事が見つかりません」表示のページは記事データを取得・描画しない(review_only行の縮約データをプレイヤーに載せない)
     ensureArt(slug, { use: true }).then(function () { if (route.name === 'player' && route.arg === slug) { if (!NATIVE_ART) reconcileAudio(slug); renderContent(); updatePlayerUI(); } })   // 委任_11: 取得が遅れて開けた時も、暫定(catalog)の音声を組の音声へ揃える(同じ版なら何もしない)
       .catch(function (e) { if (route.name !== 'player' || route.arg !== slug) return; var c = $('pcontent'); if (c) c.innerHTML = '<div class="empty">読み込みエラー: ' + esc(e.message) + '</div>'; });   // 委任_14 R2: 遅れて失敗しても、今の画面が別記事なら書き換えない
     if (ART[slug]) { renderContent(); }
@@ -1362,9 +1419,9 @@
       b.classList.toggle('on', on); b.innerHTML = on ? IC.pause : IC.play;
       var al = b.getAttribute('aria-label'); if (al) b.setAttribute('aria-label', al.replace(/(一時停止|再生)$/, on ? '一時停止' : '再生'));   // APPUI-B ④ M1: aria表示を動作(再生中=一時停止/それ以外=再生して記事を開く)と一致させる
     });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-lvchip]'), function (c) { c.textContent = LV[ST.level]; c.className = 'chip lv' + (ST.level === 'adv' ? 'adv' : ''); c.setAttribute('data-lvchip', ''); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lvchip]'), function (c) { var cs = c.getAttribute('data-lvchip'), ce = cs ? effLv(cs) : ST.level; c.textContent = cs ? lvChipText(cs) : LV[ST.level]; c.className = 'chip lv' + (ce === 'adv' ? 'adv' : ''); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-lvname],[data-lvname2]'), function (c) { c.textContent = LV[ST.level]; });
-    Array.prototype.forEach.call(document.querySelectorAll('.lvseg button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.lv === ST.level)); });
+    Array.prototype.forEach.call(document.querySelectorAll('.lvseg button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.lv === (route.name === 'player' && route.arg ? effLv(route.arg) : ST.level))); });
     updatePlayerUI(); renderMini();
   }
 
@@ -1382,7 +1439,7 @@
      時刻比較型(setTimeoutなし)。表示中記事の再生中のみ。吹き出し表示中は停止し、閉じた時点から再計測(closeBubbleがmanual.atを更新)。一時停止中は無期限保持。 */
   function holdCheck() {
     var now = Date.now();
-    if (manual && !A.paused && route.name === 'player' && isCur(route.arg) && cur.level === ST.level && !bubbleOpen() && !touching && now - Math.max(manual.at, lastUserScroll) > RESUME_MS) { clearManual('hold'); return; }
+    if (manual && !A.paused && route.name === 'player' && isCur(route.arg) && cur.level === effLv(route.arg) && !bubbleOpen() && !touching && now - Math.max(manual.at, lastUserScroll) > RESUME_MS) { clearManual('hold'); return; }
   }
   /* 不変条件: (1)全要素で .hl は1個以下 (2)キャプチャの文=強調の文(.sent.hl が無ければキャプチャも文なし)。違反はconsole.warn+data-hl-violations */
   function checkInvariant() {
@@ -1427,9 +1484,9 @@
     if (route.name === 'player') {
       if (spaceEligible(e)) {
         e.preventDefault(); if (e.repeat) return;
-        var sl = route.arg; clearManual('resume'); if (isCur(sl) && cur.level === ST.level) togglePlay(); else startPlay(sl, {}); setFollow(true); return;
+        var sl = route.arg; clearManual('resume'); if (isCur(sl) && cur.level === effLv(sl)) togglePlay(); else startPlay(sl, {}); setFollow(true); return;
       }
-      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey && !ed && !kbOverlayOpen() && isCur(route.arg) && cur.level === ST.level) {
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey && !ed && !kbOverlayOpen() && isCur(route.arg) && cur.level === effLv(route.arg)) {
         e.preventDefault(); solo = null; clearManual('seek');
         A.currentTime = e.key === 'ArrowLeft' ? Math.max(0, A.currentTime - SKIP) : Math.min((A.duration || 1e9) - 0.05, A.currentTime + SKIP); tick(); return;
       }
@@ -1471,16 +1528,16 @@
       for (var i = 0; i < items.length; i++) if (PWCard.normEn(items[i].en) === nh) { x = items[i]; break; }
       if (!x || !x.ja) return;   // PWIに訳が無い=glossary.ja単独(ビルド時検査の対象)
       var a = jaPlain(x.jaHtml ? x.ja : esc(x.ja)), b = jaPlain(esc(g.ja || ''));
-      if (a !== b) { e.ok = false; e.provMismatch = true; gd.provMismatch.push({ key: key, form: e.form, pwi: a, glossary: b }); console.info('WUR gloss provenance mismatch (bubble hidden):', slug, ST.level, e.form, JSON.stringify(a), '!=', JSON.stringify(b)); }
+      if (a !== b) { e.ok = false; e.provMismatch = true; gd.provMismatch.push({ key: key, form: e.form, pwi: a, glossary: b }); console.info('WUR gloss provenance mismatch (bubble hidden):', slug, effLv(slug), e.form, JSON.stringify(a), '!=', JSON.stringify(b)); }
     });
   }
   function glossFor(slug) {   // パート単位の内容照合(M3)。不一致パートは語クリックを文クリックへ降格(記事全体は止めない)
-    var k = slug + '|' + ST.level, d = ART[slug];
+    var lvg = effLv(slug), k = slug + '|' + lvg, d = ART[slug];
     if (!d) return { byKey: {}, parts: [], okParts: 0, ngParts: 0 };
     if (!GLOSS[k]) {
-      GLOSS[k] = WURBubble.checkLevel(d.art.levels[ST.level]);
-      GLOSS[k].parts.forEach(function (p) { if (!p.ok) console.info('WUR glossary mismatch (word click disabled for this part):', slug, ST.level, p.key, p.reasons.join('; ')); });
-      crossCheckGloss(GLOSS[k], d.art.levels[ST.level], slug);
+      GLOSS[k] = WURBubble.checkLevel(d.art.levels[lvg]);
+      GLOSS[k].parts.forEach(function (p) { if (!p.ok) console.info('WUR glossary mismatch (word click disabled for this part):', slug, lvg, p.key, p.reasons.join('; ')); });
+      crossCheckGloss(GLOSS[k], d.art.levels[lvg], slug);
     }
     return GLOSS[k];
   }
@@ -1519,7 +1576,7 @@
     if (reason === 'resume' || (reason === 'hold' && follow)) { follow = true; lastUserScroll = 0; setFollow(true); }   // APP-UI-USERTEST-FIX-01 ⑥: hold(8秒経過)は選択解除のみ。利用者のスクロールで追従解除済み(follow=false)なら勝手に戻さない   // 現在位置の文へ強調・キャプチャ・スクロールが復帰(原文§2-3)
   }
   function bubbleModel(entry) {
-    var d = ART[route.arg], L = d.art.levels[ST.level], g = entry.gl || {}, x = null, idx = -1;
+    var d = ART[route.arg], L = d.art.levels[effLv(route.arg)], g = entry.gl || {}, x = null, idx = -1;
     if (entry.vi != null && L.vocab && L.vocab[entry.vi]) {   // R2: viがある項目はpwcard.js(buildPWItem)の出力から作る
       var nh = PWCard.normEn(L.vocab[entry.vi].heading);
       for (var i = 0; i < PWI.length; i++) if (PWCard.normEn(PWI[i].en) === nh) { idx = i; break; }
@@ -1537,7 +1594,7 @@
     b.innerHTML = '<div class="bub-hd"><span class="bub-lab">本文中の意味</span><button type="button" class="bub-x" id="bubclose" aria-label="吹き出しを閉じる">&times;</button></div>' +
       '<div class="bub-en" lang="en">' + esc(m.en) + '</div><div class="bub-ja" lang="ja">' + m.ja + '</div>' +
       ((m.audio || m.more || m.save) ? '<div class="bub-act">' + (m.audio ? '<button type="button" class="pwplay" data-pwplay="' + m.idx + '" aria-label="' + esc(m.en) + ' の音声を再生(本編は一時停止します)">' + IC.play + '</button>' : '') +
-        (m.save ? (function () { var on = store.isSaved(route.arg, ST.level, m.en); return '<button type="button" class="save bub-save' + (on ? ' on' : '') + '" data-save="' + esc(m.en) + '" aria-pressed="' + on + '">' + (on ? '保存済' : '保存') + '</button>'; })() : '') +
+        (m.save ? (function () { var on = store.isSaved(route.arg, effLv(route.arg), m.en); return '<button type="button" class="save bub-save' + (on ? ' on' : '') + '" data-save="' + esc(m.en) + '" aria-pressed="' + on + '">' + (on ? '保存済' : '保存') + '</button>'; })() : '') +
         (m.more ? '<button type="button" class="bub-more" data-bubmore="' + m.idx + '">学ぶ画面で詳しく見る &#8250;</button>' : '') + '</div>' : '');
     b.hidden = false; b.setAttribute('data-lk', entry.lk); bubAdj = 0;
     placeBubble();
@@ -1602,7 +1659,7 @@
       if (route.name !== 'player') ST.mode = 'listen';   // WUI4 改善③: 一覧(ホーム/検索/ジャンル)の再生=リスニング目的
       /* APPUI-B ④ M1/M2: 再生ボタン=記事ページへ遷移して再生。再生中の記事のボタンは従来どおり一時停止のみ(遷移しない=アイコン/aria表示と動作を一致)。
          一時停止中の現在記事=位置維持で再開(togglePlay)、別記事/未再生=startPlay。いずれもクリック内で同期実行(iOS)し、その後に遷移(route が同記事なら遷移しない) */
-      var curHere = isCur(slug) && cur.level === ST.level;
+      var curHere = isCur(slug) && cur.level === effLv(slug);
       if (curHere && !A.paused) { togglePlay(); return; }
       if (curHere) togglePlay(); else startPlay(slug, {});
       if (route.name !== 'player' || route.arg !== slug) location.hash = '#/player/' + slug;
@@ -1621,7 +1678,7 @@
     if (t.closest('#helpbtn') || t.closest('#tutbtn')) { startTutorial(); return; }
     if (t.closest('#resetbtn')) { [K_LEVEL, K_TUT, K_SAVED, K_STATS, K_RATE, K_POS, K_POSV, K_CAP, K_FAV].forEach(function (k) { try { localStorage.removeItem(k); } catch (er) { } }); if (store.load().status === 'failed') store.resetAfterFailure(); else store.clearAll(); toast('端末内の試作データを消しました'); ST.level = 'std'; ST.lvTemp = false; capSet(true, false); rerender(); return; }
     if ((b = t.closest('[data-save]'))) {   // 学ぶ画面・吹き出し共通: 同じstore.toggle(クリック毎のAI生成なし)
-      var en = b.dataset.save, r = store.toggle(route.arg, ST.level, en, (item(route.arg) || {}).title_ja);
+      var en = b.dataset.save, r = store.toggle(route.arg, effLv(route.arg), en, (item(route.arg) || {}).title_ja);
       if (!r.ok) { toast('保存できませんでした(この端末では保存データを使えません)'); return; }
       Array.prototype.forEach.call(document.querySelectorAll('[data-save]'), function (x) { if (x.dataset.save === en) { x.classList.toggle('on', r.saved); x.textContent = r.saved ? '保存済' : '保存'; x.setAttribute('aria-pressed', String(r.saved)); } });
       return;
@@ -1635,12 +1692,12 @@
     if ((b = t.closest('[data-fromstart]'))) { playFromStart(route.arg); return; }   // 始めから聞く(聴く画面の共通ボタン)
     if ((b = t.closest('[data-from]'))) { playFrom(route.arg, +b.dataset.from); return; }   // Part先頭から
     if ((b = t.closest('[data-solosid]'))) {   // 選択した文だけ(文末で停止)
-      var sd0 = syncOf(route.arg, ST.level).filter(function (x) { return x.sid === b.dataset.solosid; })[0];
+      var sd0 = syncOf(route.arg, effLv(route.arg)).filter(function (x) { return x.sid === b.dataset.solosid; })[0];
       if (sd0) { clearManual('resume'); playSolo(route.arg, sd0); }
       return;
     }
     if ((b = t.closest('[data-fromsid]'))) {   // 選択した文から
-      var sd = syncOf(route.arg, ST.level).filter(function (x) { return x.sid === b.dataset.fromsid; })[0];
+      var sd = syncOf(route.arg, effLv(route.arg)).filter(function (x) { return x.sid === b.dataset.fromsid; })[0];
       if (sd) { clearManual('resume'); playFrom(route.arg, sd.start); }
       return;
     }
@@ -1649,7 +1706,7 @@
       b.setAttribute('aria-expanded', String(open)); b.querySelector('.t').textContent = open ? '閉じる' : '詳しい解説を見る'; return;
     }
     if ((b = t.closest('[data-pwplay]'))) { playItemAudio(+b.dataset.pwplay); return; }
-    if (t.closest('[data-restart]')) { savePos(route.arg, ST.level, 0); updatePlayerUI(); return; }
+    if (t.closest('[data-restart]')) { savePos(route.arg, effLv(route.arg), 0); updatePlayerUI(); return; }
     if (t.closest('#followbtn')) { clearManual('resume'); setFollow(true); return; }
     var wk = t.closest('.wk');   // R6: 語クリック判定は文クリックより前(最内側のdata-hl)でreturn
     if (wk && route.name === 'player' && ST.mode === 'listen' && !t.closest('button') && onWordClick(wk)) return;
@@ -1660,7 +1717,7 @@
       setManual(sid, null); return;
     }
     if (t.closest('#capsw')) { capSet(!CAPON, true); return; }
-    if (t.closest('#pp')) { var sl = route.arg; clearManual('resume'); if (isCur(sl) && cur.level === ST.level) togglePlay(); else startPlay(sl, {}); setFollow(true); return; }
+    if (t.closest('#pp')) { var sl = route.arg; clearManual('resume'); if (isCur(sl) && cur.level === effLv(sl)) togglePlay(); else startPlay(sl, {}); setFollow(true); return; }
     if (t.closest('#minipp')) { togglePlay(); return; }
     if (t.closest('#back10')) { solo = null; clearManual('seek'); A.currentTime = Math.max(0, A.currentTime - SKIP); tick(); return; }
     if (t.closest('#fwd10')) { solo = null; clearManual('seek'); A.currentTime = Math.min((A.duration || 1e9) - 0.05, A.currentTime + SKIP); tick(); return; }
@@ -2079,6 +2136,6 @@
     setRate(); onRoute(); migrateSaved();
     orphanSweep('catalog');   // W19 ②
     if (!lsGet(K_TUT, false) && !QS.get('notut')) setTimeout(startTutorial, 300);
-    window.__WUL = { OMK: OMK, buildOmakaseQueue: buildOmakaseQueue, nextInQueue: nextInQueue, byNew: byNew, ST: ST, A: A, PA: PA, setLevel: setLevel, ensureArt: ensureArt, getCur: function () { return cur; }, ART: ART, startPlay: startPlay, playFrom: playFrom, item: item, itemForReview: itemForReview, tutCheck: tutCheck, visBox: visBox, normRate: normRate, RATE_MIN: RATE_MIN, RATE_MAX: RATE_MAX, RATE_STEP: RATE_STEP, layoutDock: layoutDock, getUnits: function () { return units; }, getFollow: function () { return follow; }, getManual: function () { return manual; }, snap: snap, glossFor: glossFor, resetGloss: function () { GLOSS = {}; }, getPWI: function () { return PWI; }, RESUME_MS: RESUME_MS, WUR02C: 1, WUR02E: 1, store: store, SRS: SRS, getReview: function () { return reviewCtl; }, migrateSaved: migrateSaved, savedPos: savedPos, resetForTest: function () { cur = null; A.pause(); A.removeAttribute('src'); A.load(); refresh(true); }, getPF: function () { return { clip: pfClip, main: pfMain, pre: PF_PRE, orig: pfBlobOrig, impl: (pfImpl() === PF_WEB ? 'web' : pfImpl() === PF_NOOP ? 'noop' : 'hook'), webkit: PF_WEBKIT, blobFail: pfBlobFail }; } };
+    window.__WUL = { OMK: OMK, buildOmakaseQueue: buildOmakaseQueue, nextInQueue: nextInQueue, byNew: byNew, ST: ST, A: A, PA: PA, setLevel: setLevel, ensureArt: ensureArt, getCur: function () { return cur; }, ART: ART, startPlay: startPlay, playFrom: playFrom, item: item, lvsOf: lvsOf, effLv: effLv, badItems: function () { return BAD; }, itemForReview: itemForReview, tutCheck: tutCheck, visBox: visBox, normRate: normRate, RATE_MIN: RATE_MIN, RATE_MAX: RATE_MAX, RATE_STEP: RATE_STEP, layoutDock: layoutDock, getUnits: function () { return units; }, getFollow: function () { return follow; }, getManual: function () { return manual; }, snap: snap, glossFor: glossFor, resetGloss: function () { GLOSS = {}; }, getPWI: function () { return PWI; }, RESUME_MS: RESUME_MS, WUR02C: 1, WUR02E: 1, store: store, SRS: SRS, getReview: function () { return reviewCtl; }, migrateSaved: migrateSaved, savedPos: savedPos, resetForTest: function () { cur = null; A.pause(); A.removeAttribute('src'); A.load(); refresh(true); }, getPF: function () { return { clip: pfClip, main: pfMain, pre: PF_PRE, orig: pfBlobOrig, impl: (pfImpl() === PF_WEB ? 'web' : pfImpl() === PF_NOOP ? 'noop' : 'hook'), webkit: PF_WEBKIT, blobFail: pfBlobFail }; } };
   }).catch(function (e) { $('view').innerHTML = '<div class="empty" role="alert" data-load-error="1">一覧データ(catalog_auto.json)を読み込めませんでした: ' + esc(e.message) + '</div>'; });
 })();
