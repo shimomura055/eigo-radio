@@ -1647,7 +1647,7 @@
     var rp = $('ratepop'); if (rp && !rp.hidden && !t.closest('#ratepop,#speedbtn')) setRatePop(false);   // 外タップで閉じる
     var rb = t.closest('#ratereset'); if (rb) { pickRate(1); return; }   // 1.0xへ戻すボタン(1案)
     if (tutOn && !t.closest('#tut')) return;
-    if ((b = t.closest('[data-lv]'))) { setLevel(b.dataset.lv); return; }
+    if ((b = t.closest('[data-lv]'))) { if (b.disabled) return; setLevel(b.dataset.lv); return; }   // 持たないlevelのdisabledボタン(内側のSVG等のクリックを含む)では希望levelを変えない(APP-REVIEW-SINGLE-LEVEL-TRIAL-01 R2)
     if ((b = t.closest('[data-fav]'))) {   // ♡: 登録/解除のみ(カードを開かない・再生しない)。チュートリアル中は上の tutOn 判定で操作不可
       e.stopPropagation();
       if (!favToggle(b.dataset.fav)) toast('お気に入りを保存できませんでした(この端末では保存データを使えません)');
