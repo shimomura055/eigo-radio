@@ -3,7 +3,7 @@
   "id": "pages",
   "family": "Y",
   "asset_build": "rev01-zg",
-  "dev_index_sha256": "104c297276c1bf171001fc8127526574a493249fea3871fa574b11b5cb96928a",
+  "dev_index_sha256": "31b5cc84981bb3f83c59bf1d7710d64b2b26b451fb1de7314be38a0b169f5d6c",
   "audio_sha256": {
     "audio/adv_00.mp3": "73c03b26a102d26076d620e9981dad9fbca84957416b8d1cec3a7f03bca9fedf",
     "audio/adv_01.mp3": "6ab747a8275424aca87ded572648d75977dbed54fba51404c320bf2d2f8499ab",
@@ -20,6 +20,8 @@
     "audio/adv_12.mp3": "0cbcca8b8eb76d9e51c956df930ab5732aed96c2c8d7986ef4d59dbb158a682e",
     "audio/adv_13.mp3": "6cde4431d1be17eb55288b070a2070e323f0b926b1757207bd8f1ec1e6a0810a",
     "audio/adv_full.mp3": "ee9a99d0fe68748f4327f395f0da243a4fee393e30b2011f0c21a6fbd198a121",
+    "audio/rs20261215/std_13.mp3": "0dff301d52787fca88f74b43ab7759d435ac3a97ffaa6a4c9e0119da32feeaa5",
+    "audio/rs20261215/std_full.mp3": "737013e5d60339633a0992017af944a0b6c6f187be2ddbcbfd2816b6f6300421",
     "audio/std_00.mp3": "483aee4323e636a96ec5f15e1f745bca6a654d474b8a3fcc212052f960e8b11a",
     "audio/std_01.mp3": "7e389a577adfb7bffd08fd7065723c445fb959b19849d0f9e4961ae66ccbdcdb",
     "audio/std_02.mp3": "c59972efc90d670816945d80f77463c9a92de99a601a3705a7ace96fb79adffc",
@@ -33,10 +35,8 @@
     "audio/std_10.mp3": "3e4350b505db485d45aec611c75716cf5d3ce27cd106f8fef8102d4de5ff7d95",
     "audio/std_11.mp3": "4d5ba8fef5863ba793146805f61f05ac2fbe6a9a952b346e9225f6455c01a299",
     "audio/std_12.mp3": "2dc195408362d642b857ad051db8ebcb3c077765841ec7bc4d2da1b21599b25f",
-    "audio/std_13.mp3": "2d226166e2a435960a94288568a6b47f92e805371d92bdeecc8e88e06448a631",
     "audio/std_14.mp3": "5b3940b932fe06677d0924b859eb10bb3c7f71b7ab93746057393e786db00570",
-    "audio/std_15.mp3": "e73afa7be98984418905bf1c39f58d99482364dff198de1af0d2d2852ba77de0",
-    "audio/std_full.mp3": "730ea3d819c53591bf739c561c09ceb034842edfb9180a099f8915faea642d25"
+    "audio/std_15.mp3": "e73afa7be98984418905bf1c39f58d99482364dff198de1af0d2d2852ba77de0"
   },
   "assets": {
     "index.html": "7db18797efbdc998cee3c304658955e69155db4e36d7010b2856dac8e700e2b4",
@@ -44,8 +44,8 @@
     "style.css": "8473b3ff66ad2b41968245e93770d84930961b757ea7fcab2ae11198b3cdd3a3"
   },
   "files": {
-    "data/article.json": "ca2d851ad1b0a7ff4adcd27abccc8479869cdbf1e0436edfca1b9bae62448f19",
-    "data/sync_std.json": "96013901fd0e32fc6f1f34320fcef47ecc59105e12a25dfef274326f233118b1",
+    "data/article.json": "8368b43c31265b93daa98ecc35b06fa4826b66dcd443cf28422a2fca04bc339b",
+    "data/sync_std.json": "ae0fe4256c8c5bac1c3876fa5b09e8a5fd895fd4622bbfbe4f4134ba0043895d",
     "data/sync_adv.json": "90e62e2dec37042317e0dea7e3f70c3f945ca2b58591e29f2b1eb9572bf326d0",
     "index.html": "7db18797efbdc998cee3c304658955e69155db4e36d7010b2856dac8e700e2b4",
     "app.js": "676e341dd036826b7cc2a1e9a45f4d198081022850b1d942a45ae955ba368f05",
@@ -70,11 +70,11 @@
         "languages": "ja if CJK else en (kp window: en)"
       },
       "gate_status": "PASS",
-      "source_sha256": "ac8e82d2181d20a08f4f6ff45335be736245746684cba7ff1c7932e505490d80",
+      "source_sha256": "8f7e8a8149d8d56710f74e1beb29b2e57b8c47217cea52329c482254e0e9316a",
       "rows": 12,
       "sentences": 61,
       "min_row_ratio": 0.9565,
-      "low_conf_rows": 2
+      "low_conf_rows": 1
     },
     "adv": {
       "engine": "faster-whisper",
@@ -94,7 +94,7 @@
         "languages": "ja if CJK else en (kp window: en)"
       },
       "gate_status": "PASS",
-      "source_sha256": "d46e1b99f3a12566f1b8ba798e83bdc2ffda09f752a105ac2b0914aae9817261",
+      "source_sha256": "6db66a7f00eedf5767c4141202c47cb67e4f88453d4466d69a0995bce457146c",
       "rows": 10,
       "sentences": 48,
       "min_row_ratio": 0.9565,
@@ -138,7 +138,7 @@
   },
   "ja_manuscript": null,
   "warnings": [
-    "std: 低信頼度境界を持つ行 2件(記録のみ)"
+    "std: 低信頼度境界を持つ行 1件(記録のみ)"
   ],
   "link_targets": {
     "parts": {
@@ -671,10 +671,10 @@
       "rows_checked": 16,
       "rows_skipped_silent": 0,
       "max_abs_lag_s": 0.0,
-      "min_corr": 0.99807,
-      "episode_dur_s": 279.22,
-      "timeline_total_s": 279.175,
-      "length_diff_s": 0.045,
+      "min_corr": 0.99824,
+      "episode_dur_s": 281.45,
+      "timeline_total_s": 281.414,
+      "length_diff_s": 0.036,
       "length_basis": "run_timeline",
       "bandlimit_hz": 4000,
       "corr_min": 0.985
