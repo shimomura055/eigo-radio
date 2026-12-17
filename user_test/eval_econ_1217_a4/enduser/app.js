@@ -10,7 +10,7 @@
   var mode = 'full', curIdx = null, kpEnd = null, vocabI = null, resumeAt = null;   // 'full'(全体音声) / 'kp'(Key Phrase英語区間のみ) / 'vocab'(Vocabulary項目の単体音声)
   var sync = [], syncKind = 'none', sentEls = {}, activeSid = null;
   var raf = 0, lastUserScroll = 0;
-  var LEVEL_NAME = { std: 'Standard', adv: 'Plus' };
+  var LEVEL_NAME = { std: 'Standard', adv: 'Advanced' };
   var selectedSid = null, selTime = 0;   // rev01-h: 英文クリックの選択(停止中・一時停止中のみ保持。再生が始まる/位置操作[seek・±10秒等]で解除)
   var jgEls = {}, sidToG = {}, activeG = null, jaHold = null;   // rev01-f: 英語文と日本語訳の連動(ja_align)
   var JA = /[ぁ-んァ-ヶ一-龠]/;
