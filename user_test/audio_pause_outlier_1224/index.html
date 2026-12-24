@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang='ja'><head><meta name="robots" content="noindex,nofollow"><meta name="eigo-radio-dev-page" content="v1" data-purpose="trial_compare"><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>ポーズ下限0.4秒: 改良ルールが外れる1か所(試作)</title><style>body{font-family:-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;line-height:1.6;max-width:760px;margin:0 auto;padding:10px;color:#222}
+h1{font-size:1.25rem}h2{font-size:1.15rem;border-bottom:2px solid #456;margin-top:28px}h3{font-size:1rem;margin:0 0 4px}
+.card{border:1px solid #ccd;border-radius:8px;padding:10px;margin:12px 0}.meta{font-size:.82rem;color:#555}
+.en{background:#f6f7fa;border-radius:6px;padding:8px;margin:6px 0;font-size:.95rem}.gap{background:#ffe08a;font-weight:bold;padding:0 6px;border-radius:4px;font-size:.8rem}
+.cond{margin:8px 0}.cond b{display:block;font-size:.9rem}audio{width:100%}.ask{font-size:.9rem;border-left:4px solid #e0a020;padding-left:8px}
+details{margin:6px 0;font-size:.85rem}img{max-width:100%}table{border-collapse:collapse;font-size:.85rem}td,th{border:1px solid #ccd;padding:3px 6px}</style></head><body><div id="eigo-radio-dev-banner" style="background:#fff3cd;border:1px solid #e0c36a;padding:6px 10px;font-size:.85rem;margin:0 0 6px;color:#222">開発・Trial用ページです(Production判断用ではありません)</div>
+<h1>ポーズ下限0.4秒: 改良ルールが外れる1か所(試作)</h1>
+<p>改良ルールが、文と文の間ではなく<b>「Keep it」という言葉の途中</b>に無音を足してしまう箇所です。公開中の記事の音声は変えていません。</p>
+<p class='ask'>聞く場所: <b>約8秒の「No, no. Keep it.」</b>。(B)で「Keep」と「it」の間が空いて、言葉が切れて聞こえるかを確かめてください。</p>
+<h2 id='std'>Standard の該当箇所</h2>
+<div class='card'><div class='meta'>holiday_visit_food_thanks(Standard・Full Story Part 1の冒頭)</div>
+<div class='en'>Your New Year visit is over. Your bags are ready. You give your mother some money. “Thanks for all the food.” <b>“No, no.</b> <b>Keep it.”</b> You try again. She pushes it back. Now what? You ate her food for three days.</div>
+<div class='cond'><b>(A) 補正前(現行の公開音声) — 15.9秒</b><audio controls preload='none' src='audio/a_original.mp3'></audio></div>
+<div class='cond'><b>(B) 改良ルールで下限0.4秒に補正 — 「Keep」と「it」の間に +345ms(約8.5秒の位置)</b><audio controls preload='none' src='audio/b_improved_400.mp3'></audio></div>
+<p class='meta'>(B)では他に1か所(「Thanks for all the food.」の直後)にも10msだけ足しています。この箇所は旧ルールでは補正されません(旧ルールの「Keep it」付近は(A)と同じです)。</p>
+<details><summary>この部分の英文全体</summary><p>Your New Year visit is over. Your bags are ready. You give your mother some money. “Thanks for all the food.” “No, no. Keep it.” You try again. She pushes it back. Now what? You ate her food for three days. Somehow, you are also leaving with enough food for tomorrow’s lunch. You want to say thank you. But she will not let you pay.</p></details></div>
+<h2>外れる原因</h2>
+<ul>
+<li>2回目の「no」と「Keep」は早口で続けて読まれ、間は約35msしかありません(補正対象の下限50ms未満)。</li>
+<li>字幕の時刻データは「Keep it.」の開始が実際の声より遅く(8.50秒。文の長さが0.17秒になっています)、改良ルールはその時刻に重なる無音を探します。</li>
+<li>そこにあるのは「Keep」の p で唇を閉じる一瞬の無音(55ms)で、機械はこれを文の間と判定しました。</li>
+</ul>
+<img src='wave.png' alt='波形'>
+<p class='meta'>単語の位置は音声認識の時刻による推定です。耳での確認はAI側ではしていません。</p>
+</body></html>
