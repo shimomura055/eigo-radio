@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang='ja'><head><meta name="robots" content="noindex,nofollow"><meta name="eigo-radio-dev-page" content="v1" data-purpose="trial_compare"><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Y2 Voiceの声の比較(試作)</title>
+<style>body{font-family:-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;line-height:1.6;max-width:760px;margin:0 auto;padding:10px;color:#222}
+h1{font-size:1.25rem}h2{font-size:1.15rem;border-bottom:2px solid #456;margin-top:28px}h3{font-size:1.05rem;margin-top:22px}h4{font-size:1rem;margin:0 0 4px}
+.card{border:1px solid #ccd;border-radius:8px;padding:10px;margin:14px 0}.cond{margin:10px 0;padding:6px;border-radius:6px}.cur{background:#eef4fb}
+.cond b{display:block;font-size:.95rem}.num{display:block;font-size:.82rem;color:#444}audio{width:100%}
+.en{background:#f6f7fa;border-radius:6px;padding:8px;margin:6px 0;font-size:.95rem}details{font-size:.85rem}
+.wrap{overflow-x:auto}table{border-collapse:collapse;font-size:.82rem}td,th{border:1px solid #ccd;padding:3px 6px;text-align:right}th:first-child,td:first-child{text-align:left}</style></head><body><div id="eigo-radio-dev-banner" style="background:#fff3cd;border:1px solid #e0c36a;padding:6px 10px;font-size:.85rem;margin:0 0 6px;color:#222">開発・Trial用ページです(Production判断用ではありません)</div>
+<h1>Y2 Voiceの声の比較(試作)</h1>
+<p>同じ原稿・同じ話者を、<b>モデルと指示文を変えた3条件</b>で新しく読み上げた音声です。どの条件も、機械で速さを変えていません。公開中の記事は変わっていません。</p>
+<table><tr><th>条件</th><th>モデル</th><th>指示文</th></tr>
+<tr><td>A</td><td>Gemini 3.8 Flash Lite TTS</td><td>旧い指示文</td></tr>
+<tr><td>B</td><td>Gemini 3.8 Flash TTS</td><td>旧い指示文</td></tr>
+<tr><td>C(現行)</td><td>Gemini 3.8 Flash Lite TTS</td><td>PD06(現行の指示文)</td></tr>
+</table>
+<p>聞いていただきたい点: (1)自然に聞こえるか (2)その人物が自分の言葉で語っているように聞こえるか (3)聞き取りやすいか。速さの数値は参考です。</p>
+<p><a href="#sum">条件ごとの数値まとめ</a></p>
+<h2 id='adv'>Advancedの音声</h2>
+<h3>記事: 外ではしっかりしている子が、家でだけ感情を爆発させる</h3>
+<div class='card' id='ho_v1'><h4>Voice 1(話者 Puck)</h4>
+<div class='cond'><b>A: Flash Lite TTS + 旧い指示文</b><audio controls preload='none' src='audio/ho_v1_A.mp3'></audio><span class='num'>141語 ・ 42.1秒 ・ 202語/分 ・ 4.74音節/秒 ・ 生成料金の比 1.06倍</span></div>
+<div class='cond'><b>B: Flash TTS + 旧い指示文</b><audio controls preload='none' src='audio/ho_v1_B.mp3'></audio><span class='num'>141語 ・ 43.0秒 ・ 199語/分 ・ 4.77音節/秒 ・ 生成料金の比 1.62倍</span></div>
+<div class='cond cur'><b>C(現行): Flash Lite TTS + PD06(現行の指示文)</b><audio controls preload='none' src='audio/ho_v1_C.mp3'></audio><span class='num'>141語 ・ 39.6秒 ・ 215語/分 ・ 4.59音節/秒 ・ 生成料金の比 1.00倍</span></div>
+<details><summary>英文を表示</summary><div class='en'><p>My child has lots of friends outside the home, and people say they are thoughtful. They even greet the neighbors on their own, but at home, when things don’t go their way, they sometimes raise their voice. Why only at home? I think it may be because home is a safe place, so feelings they’ve built up outside with nowhere to go come out here. But I don’t know if that’s the whole reason. Still, I want them to be able to relax at home. But honestly, sometimes I get fed up. And because I feel that way, too, I don’t know how much I should put up with. I want to make home a place where my child can feel safe and I don’t push myself too hard either. I still don’t have an answer for how to do that.</p></div></details></div>
+<div class='card' id='ho_v2'><h4>Voice 2(話者 Leda)</h4>
+<div class='cond'><b>A: Flash Lite TTS + 旧い指示文</b><audio controls preload='none' src='audio/ho_v2_A.mp3'></audio><span class='num'>164語 ・ 52.5秒 ・ 188語/分 ・ 4.69音節/秒 ・ 生成料金の比 1.07倍</span></div>
+<div class='cond'><b>B: Flash TTS + 旧い指示文</b><audio controls preload='none' src='audio/ho_v2_B.mp3'></audio><span class='num'>164語 ・ 47.7秒 ・ 208語/分 ・ 4.95音節/秒 ・ 生成料金の比 1.45倍</span></div>
+<div class='cond cur'><b>C(現行): Flash Lite TTS + PD06(現行の指示文)</b><audio controls preload='none' src='audio/ho_v2_C.mp3'></audio><span class='num'>164語 ・ 49.2秒 ・ 201語/分 ・ 4.90音節/秒 ・ 生成料金の比 1.00倍</span></div>
+<details><summary>英文を表示</summary><div class='en'><p>When I was younger, I never did that anywhere else, but at home I let my feelings burst out. I kept what I wanted to say to myself, bottled it up, and then it came out when I reached my limit. Looking back now, I think I still wanted to rely on my parents. But when something I had looked forward to and prepared for went wrong, I think there are times when you can swallow it outside but can’t hold it back in front of your family at home. If they had looked beyond the outburst and first understood, “You were looking forward to this, weren’t you?” I think I would have felt differently. I understand now, too, that I was immature. I wanted them to understand me, but I kept what I wanted to say bottled up. Now, I wish I could put into words what I was looking forward to before I reached the point where I couldn’t hold it in.</p></div></details></div>
+<div class='card' id='ho_v3'><h4>Voice 3(話者 Schedar)</h4>
+<div class='cond'><b>A: Flash Lite TTS + 旧い指示文</b><audio controls preload='none' src='audio/ho_v3_A.mp3'></audio><span class='num'>163語 ・ 46.2秒 ・ 213語/分 ・ 5.17音節/秒 ・ 生成料金の比 1.04倍</span></div>
+<div class='cond'><b>B: Flash TTS + 旧い指示文</b><audio controls preload='none' src='audio/ho_v3_B.mp3'></audio><span class='num'>163語 ・ 48.1秒 ・ 204語/分 ・ 5.03音節/秒 ・ 生成料金の比 1.62倍</span></div>
+<div class='cond cur'><b>C(現行): Flash Lite TTS + PD06(現行の指示文)</b><audio controls preload='none' src='audio/ho_v3_C.mp3'></audio><span class='num'>163語 ・ 44.2秒 ・ 222語/分 ・ 5.15音節/秒 ・ 生成料金の比 1.00倍</span></div>
+<details><summary>英文を表示</summary><div class='en'><p>Even within a family, I don’t want them to take their anger out on me. That’s what I think, having watched my sibling act out at home. My parents told them not to expect us to put up with it just because we’re family, and to let their feelings out in their own room until they felt better. After a while, my sibling started hitting something to let out their feelings, and came out after calming down. Still, I understand that they may let it out because they feel safe with us. Maybe part of them thinks they can get away with it at home. Even so, I get tired when they take it out on me. I want them to feel safe, but I don’t want them to take it out on me. I can’t fully accept that either. I hope they become aware of it too, and slowly learn how to let their feelings out without taking them out on family.</p></div></details></div>
+<h3>記事: 出産直後の夫の転職を応援できるか</h3>
+<div class='card' id='jb_v1'><h4>Voice 1(話者 Leda)</h4>
+<div class='cond'><b>A: Flash Lite TTS + 旧い指示文</b><audio controls preload='none' src='audio/jb_v1_A.mp3'></audio><span class='num'>160語 ・ 49.4秒 ・ 195語/分 ・ 4.60音節/秒 ・ 生成料金の比 0.99倍</span></div>
+<div class='cond'><b>B: Flash TTS + 旧い指示文</b><audio controls preload='none' src='audio/jb_v1_B.mp3'></audio><span class='num'>160語 ・ 52.0秒 ・ 186語/分 ・ 4.46音節/秒 ・ 生成料金の比 1.55倍</span></div>
+<div class='cond cur'><b>C(現行): Flash Lite TTS + PD06(現行の指示文)</b><audio controls preload='none' src='audio/jb_v1_C.mp3'></audio><span class='num'>160語 ・ 49.8秒 ・ 194語/分 ・ 4.65音節/秒 ・ 生成料金の比 1.00倍</span></div>
+<details><summary>英文を表示</summary><div class='en'><p>I’d support a job change rather than let him work so hard that it harms his mind or body. I’m afraid that if he keeps doing a job he doesn’t want under such heavy workloads, he might end up unable to work at all. If I ignore his wish to move, even though the conditions are worse, and stop him, he might become ill afterward. Thinking that I could be the one at fault for stopping him, I can’t easily ask him to stay. Part of me feels that way for my own sake, too, because I don’t want that to happen. But if his income and days off both go down, I’d be worried too. Even if he gets a job he wants, I don’t think I could be happy without holding back if he still couldn’t do housework or childcare. If there were no overtime and he willingly did housework and childcare, I think I could support him.</p></div></details></div>
+<div class='card' id='jb_v2'><h4>Voice 2(話者 Erinome)</h4>
+<div class='cond'><b>A: Flash Lite TTS + 旧い指示文</b><audio controls preload='none' src='audio/jb_v2_A.mp3'></audio><span class='num'>156語 ・ 47.2秒 ・ 199語/分 ・ 4.86音節/秒 ・ 生成料金の比 1.03倍</span></div>
+<div class='cond'><b>B: Flash TTS + 旧い指示文</b><audio controls preload='none' src='audio/jb_v2_B.mp3'></audio><span class='num'>156語 ・ 49.5秒 ・ 190語/分 ・ 4.74音節/秒 ・ 生成料金の比 1.61倍</span></div>
+<div class='cond cur'><b>C(現行): Flash Lite TTS + PD06(現行の指示文)</b><audio controls preload='none' src='audio/jb_v2_C.mp3'></audio><span class='num'>156語 ・ 45.7秒 ・ 206語/分 ・ 4.80音節/秒 ・ 生成料金の比 1.00倍</span></div>
+<details><summary>英文を表示</summary><div class='en'><p>If our child had just been born and my husband wanted to change jobs, with both his income and days off going down, I think I’d want to stop him. First, I’d worry about how we would manage our lives. It’s not just that we’d have less money; he’d have fewer days off, too. We have a child to raise, so I can’t say we’ll manage somehow. I understand wanting to support him if there’s work he wants to do. I don’t want him to give up on it easily, either. But if I’m still worried about whether we can get by, I can’t bring myself to say I agree. I even wonder if money matters more to me than what my husband wants to do. But I can’t stop worrying about the money we need for a life with our child. It’s hard right now to blame myself just because I can’t support him wholeheartedly.</p></div></details></div>
+<div class='card' id='jb_v3'><h4>Voice 3(話者 Sulafat)</h4>
+<div class='cond'><b>A: Flash Lite TTS + 旧い指示文</b><audio controls preload='none' src='audio/jb_v3_A.mp3'></audio><span class='num'>160語 ・ 48.7秒 ・ 198語/分 ・ 4.88音節/秒 ・ 生成料金の比 0.99倍</span></div>
+<div class='cond'><b>B: Flash TTS + 旧い指示文</b><audio controls preload='none' src='audio/jb_v3_B.mp3'></audio><span class='num'>160語 ・ 46.6秒 ・ 208語/分 ・ 5.00音節/秒 ・ 生成料金の比 1.42倍</span></div>
+<div class='cond cur'><b>C(現行): Flash Lite TTS + PD06(現行の指示文)</b><audio controls preload='none' src='audio/jb_v3_C.mp3'></audio><span class='num'>160語 ・ 49.1秒 ・ 196語/分 ・ 4.84音節/秒 ・ 生成料金の比 1.00倍</span></div>
+<details><summary>英文を表示</summary><div class='en'><p>If there were little overtime and it were really the job my partner wanted, I’d support them. But first, I want to ask about the conditions at the new job and how ready they are to stick with it. I don’t think annual pay and days off per year alone can tell us whether it’s a good job change. I also wonder whether there’s a chance of a raise and what the people at the workplace are like. But even if I asked about those things and felt satisfied, I’d still find myself thinking, “Does it have to be now?” Couldn’t they wait a little longer? Even if I understand how they feel about work, I also wonder: isn’t raising our child what we should focus on now? I don’t want to just say I support them and leave it at that. I want to talk properly about how I feel—that I want them to wait—before we decide.</p></div></details></div>
+<h2 id='sum'>条件ごとの数値まとめ</h2>
+<p>各条件6音声(2記事×3人)の平均 ± 標準偏差です。6音声だけなので、小さな差は偶然の可能性があります。</p>
+<div class='wrap'><table><tr><th>条件</th><th>長さ(秒)</th><th>語/分</th><th>音節/秒</th><th>生成料金の比</th></tr>
+<tr><td>A</td><td>47.7 ± 3.5</td><td>199 ± 8</td><td>4.82 ± 0.20</td><td>1.03倍</td></tr>
+<tr><td>B</td><td>47.8 ± 3.0</td><td>199 ± 9</td><td>4.82 ± 0.21</td><td>1.54倍</td></tr>
+<tr><td>C(現行)</td><td>46.3 ± 3.9</td><td>206 ± 11</td><td>4.82 ± 0.20</td><td>1.00倍</td></tr>
+</table></div>
+<p>現行Cに対する差(同じ記事・同じ人どうしで比べた差の平均と範囲)。プラスは「Cより大きい(速い・長い)」です。</p>
+<div class='wrap'><table><tr><th>条件</th><th>長さ</th><th>語/分</th><th>音節/秒</th></tr>
+<tr><td>A - C</td><td>+3.1%(-0.9〜+6.6)</td><td>-3.0%(-6.2〜+1.0)</td><td>+0.0%(-4.3〜+3.3)</td></tr>
+<tr><td>B - C</td><td>+3.6%(-5.1〜+8.9)</td><td>-3.0%(-8.1〜+5.9)</td><td>+0.1%(-4.1〜+3.8)</td></tr>
+</table></div>
+<p>語/分は最初の声から最後の声までの時間(間を含む)で計算。音節/秒は0.15秒以上の無音を除いた時間で計算。音量と冒頭の無音は、公開中の音声と同じ方法でそろえています。</p>
+</body></html>
