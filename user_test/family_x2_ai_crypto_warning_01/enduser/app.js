@@ -285,13 +285,16 @@ return { load: load, map: map, fallback: fallback, release: release, enabled: en
     ht.forEach(function (t, i) { if (!t.ph) t.f = forms(sg && i > 0 ? stem3sg(t.w) : t.w); });   // rev01-ze QS2: sg=3単現を原形へ戻して引く再試行(n=0かつ記録位置の印が有効なときだけmatchPhraseが指定)
     var gi = genOk(gen, ht); if (gi >= 0 && !ht[gi].ph) ht[gi].f = ht[gi].f.concat([gen.s]);   // rev01-zb EM28: 一般化した見出しのdo/doing=本文の1語(完全一致)にも一致
     var qt = toks(text), hits = [];
+    var BAD2 = /^(i|he|she|we|they|its|and|or|but|if|when|because|so|then|who|which|what)$/, BND = /[.!?;:\u2026\u2014\u2013\u2015]|--|\s-\s/;   // rev01-zg G2: gap2段(挿入2語)だけの追加条件=主語代名詞/its/接続詞/関係詞の挿入と、挿入語の前後の文・節の境界記号(. ! ? ; : 三点リーダ ダッシュ類)を不可
+    function ok2(qi) { if (gap < 2) return true; if (BAD2.test(qt[qi].w)) return false; return !BND.test(text.slice(qi > 0 ? qt[qi - 1].e : 0, qt[qi].s)) && !BND.test(text.slice(qt[qi].e, qt[qi + 1].s)); }
+    function ph2(qi, n) { return gap < 2 || n < 1 || !BND.test(text.slice(qi > 0 ? qt[qi - 1].e : 0, qi + n < qt.length ? qt[qi + n].s : text.length)); }   // rev01-zg G2: gap2段ではプレースホルダが埋める語(1語以上)の範囲にも文節境界記号を含めない
     function rec(hi, qi, acc, g) {
       if (hi === ht.length) { hits.push(acc); return; }
       var h = ht[hi];
-      if (h.ph) { for (var n = (hi > 0 && hi < ht.length - 1 ? 0 : 1); n <= 3; n++) if (qi + n <= qt.length) rec(hi + 1, qi + n, acc, g); return; }
+      if (h.ph) { for (var n = (hi > 0 && hi < ht.length - 1 ? 0 : 1); n <= 3; n++) if (qi + n <= qt.length && ph2(qi, n)) rec(hi + 1, qi + n, acc, g); return; }
       if (qi < qt.length && (h.f.indexOf(qt[qi].w.replace(/'s$/, '')) >= 0 || h.f.indexOf(qt[qi].w) >= 0)) rec(hi + 1, qi + 1, acc.concat([[qt[qi].s, qt[qi].e]]), g);   // rev01-p EM4: 見出しの所有格トークン(moment's)=引用の同トークン
       else if (hi === 0 && h.w === 'be' && qi < qt.length && /^[a-z]+'(re|m|s)$/.test(qt[qi].w)) rec(hi + 1, qi + 1, acc.concat([[qt[qi].s + qt[qi].w.indexOf("'"), qt[qi].e]]), g);   // rev01-o EM2: 短縮形('re/'m/'s)=be
-      if (g < gap && hi > 0 && qi < qt.length - 1 && !/^(it|them|him|her|me|us|you|this|that|these|those|one|someone|something|anything|everything|himself|herself|themselves|myself|yourself|itself|not)$/.test(qt[qi].w)) rec(hi, qi + 1, acc.concat([[qt[qi].s, qt[qi].e]]), g + 1);   // rev01-r EM6: 見出し内部に引用側の挿入語を1語まで許す(一致0件のときだけ使う2段目)
+      if (g < gap && hi > 0 && qi < qt.length - 1 && !/^(it|them|him|her|me|us|you|this|that|these|those|one|someone|something|anything|everything|himself|herself|themselves|myself|yourself|itself|not)$/.test(qt[qi].w) && ok2(qi)) rec(hi, qi + 1, acc.concat([[qt[qi].s, qt[qi].e]]), g + 1);   // rev01-r EM6: 見出し内部に引用側の挿入語を1語まで許す(一致0件のときだけ使う2段目)
     }
     for (var i = 0; i < qt.length; i++) rec(0, i, [], 0);
     var seen = {}, uniq = hits.filter(function (h) { var k = h.map(function (r) { return r[0]; }).join(','); if (seen[k]) return false; seen[k] = 1; return true; });
@@ -305,8 +308,10 @@ return { load: load, map: map, fallback: fallback, release: release, enabled: en
     return { n: 1, ranges: out, c: uniq };
   }
   /* rev01-r EM6(gap0→gap1) + rev01-ze QS3: 通常の照合(zcと同一)がn=1ならそのまま採用。n!=1で記録位置の印qsが有効なときだけ、候補のうち太字の各範囲が印の範囲に「完全に含まれる」ものが1件だけなら採用(Vocabulary見出し=allowWildのみ) */
-  function matchPhrase(heading, text, allowWild, gen, qs) {
+  function matchPhrase(heading, text, allowWild, gen, qs, mg) {   // rev01-zg: mg=許す挿入語の上限(省略=2。文法語句の第1パスだけ1)
     var r = matchPhraseCore(heading, text, allowWild, 0, gen); if (r.n === 0) r = matchPhraseCore(heading, text, allowWild, 1, gen);
+    var zeroAll = (r.n === 0);   // rev01-zg G1: gap2段は「通常照合も3単現の再試行もgap1まで0件」のときだけ(zfで一致/曖昧だった項目は一切変えない)
+    var sgHead = allowWild && toks(heading).some(function (t, i) { return i > 0 && !PH[t.w] && stem3sg(t.w) !== t.w; });
     if (r.n === 1 && allowWild) {   // R3 S3(observation only, no change to bold): n=1 but the bold lies outside the recorded mark range -> notify via __EMPH.qs_outside
       var q1 = qsRange(text, qs);
       if (q1 && !r.ranges.every(function (x) { return x[0] >= q1[0] && x[1] <= q1[1]; })) return { n: 1, ranges: r.ranges, qs_outside: true };
@@ -315,12 +320,23 @@ return { load: load, map: map, fallback: fallback, release: release, enabled: en
       var q = qsRange(text, qs);
       if (q) {
         var cs = r.c || [];
-        if (r.n === 0 && toks(heading).some(function (t, i) { return i > 0 && !PH[t.w] && stem3sg(t.w) !== t.w; })) {
+        if (r.n === 0 && sgHead) {
           var r2 = matchPhraseCore(heading, text, allowWild, 0, gen, true); if (r2.n === 0) r2 = matchPhraseCore(heading, text, allowWild, 1, gen, true); cs = r2.c || [];
+          if (r2.n !== 0) zeroAll = false;
         }
         var inn = cs.filter(function (h) { return h.every(function (x) { return x[0] >= q[0] && x[1] <= q[1]; }); });
-        if (inn.length === 1) return { n: 1, ranges: mergeAcc(text, inn[0]), rescue: 'qs' };
+        if (inn.length === 1) return { n: 1, ranges: mergeAcc(text, inn[0]), rescue: 'qs' };   // rev01-zg G1: 記録位置の救済(gap0/gap1/3単現)はgap2より先
       }
+    }
+    if (zeroAll && (mg === undefined || mg >= 2)) {   // rev01-zg G1: gap2段(最後)。挿入語2語まで・追加条件はmatchPhraseCoreのok2
+      var r3 = matchPhraseCore(heading, text, allowWild, 2, gen), q3 = allowWild ? qsRange(text, qs) : null, usedSg = false;
+      if (r3.n === 0 && q3 && sgHead) { r3 = matchPhraseCore(heading, text, allowWild, 2, gen, true); usedSg = true; }
+      if (q3) {   // 記録位置の印が有効なVocabulary: gap2の一致が印の範囲内にあるときだけ採用。範囲外は0件扱い
+        var in3 = (r3.c || []).filter(function (h) { return h.every(function (x) { return x[0] >= q3[0] && x[1] <= q3[1]; }); });
+        if (in3.length === 1) return (r3.n === 1 && !usedSg) ? { n: 1, ranges: r3.ranges } : { n: 1, ranges: mergeAcc(text, in3[0]), rescue: 'qs' };
+        return { n: 0, ranges: [] };
+      }
+      return { n: r3.n, ranges: r3.ranges };
     }
     return { n: r.n, ranges: r.ranges };
   }
@@ -350,7 +366,9 @@ return { load: load, map: map, fallback: fallback, release: release, enabled: en
       var dd = ddOf(b, '対象となる本文英文'), ex = ddOf(b, '文法・構文の仕組み'), text = dd ? dd.textContent : '', res = null, reason = 'no_english_phrase_in_explanation', heads = [], re = /「([^」]+)」/g, m;
       while (ex && (m = re.exec(ex.textContent))) { var c = m[1].trim(); if (/^[A-Za-z][A-Za-z0-9'’,\- ]*$/.test(c) && toks(c).length >= 2) heads.push(c); }
       if (heads.length) reason = 'no_unique_match';
-      for (var i = 0; i < heads.length && !res; i++) { var r = matchPhrase(heads[i], text, false); if (r.ranges.length) res = { h: heads[i], r: r }; else if (r.n > 1) reason = 'multiple_candidates'; }
+      var anyHit = false;   // rev01-zg G3: 文法語句は「全語句がgap1まで0件」のときだけgap2(第1パス=gap1まで・第2パス=gap2)
+      for (var i = 0; i < heads.length && !res; i++) { var r = matchPhrase(heads[i], text, false, undefined, undefined, 1); if (r.ranges.length) res = { h: heads[i], r: r }; else if (r.n > 1) reason = 'multiple_candidates'; if (r.n > 0) anyHit = true; }
+      for (var j = 0; heads.length && !res && !anyHit && j < heads.length; j++) { var r3 = matchPhrase(heads[j], text, false, undefined, undefined, 2); if (r3.ranges.length) res = { h: heads[j], r: r3 }; else if (r3.n > 1) reason = 'multiple_candidates'; }
       if (res) wrapRanges(dd, res.r.ranges);
       stats.grammar.push({ heading: res ? res.h : null, bold: res ? 1 : 0, reason: res ? null : reason });
     });
