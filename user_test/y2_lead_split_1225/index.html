@@ -7,28 +7,32 @@ h1{font-size:1.2rem}h2{font-size:1.05rem;margin-top:20px}h3{font-size:1.1rem;bor
 .cond{margin:10px 0;padding:8px;border:1px solid #ccd;border-radius:8px}.cur{background:#eef4fb}
 .num{display:block;font-size:.85rem;color:#444}audio{width:100%}details{font-size:.85rem;margin:6px 0}</style></head><body><div id="eigo-radio-dev-banner" style="background:#fff3cd;border:1px solid #e0c36a;padding:6px 10px;font-size:.85rem;margin:0 0 6px;color:#222">開発・Trial用ページです(Production判断用ではありません)</div>
 <h1>Y2冒頭段落の分割: つなぎ目の確認(試作)</h1>
-<p><b>分けて読ませた音声のつなぎ目が、自然に聞こえるかを確かめるページです。</b><br>各記事のつなぎ目は1か所です。下の短い音声(つなぎ目の前後 約3秒ずつ)で、「分割なし(現行)」と「分割あり」を聴き比べてください。<br>確認してほしい点: (1)間の長さが自然か (2)つなぎ目の前後で声の高さ・音量・話し方が変わらないか。</p>
+<p><b>分けて読ませた音声のつなぎ目が、自然に聞こえるかを確かめるページです。</b><br>各記事のつなぎ目は1か所です。下の短い音声(つなぎ目の前後 約3秒ずつ)で、「分割なし(現行)」と<b>「分割あり(X2と同じ結合)」</b>を聴き比べてください。<br>確認してほしい点: (1)間の長さが自然か (2)つなぎ目の前後で声の高さ・音量・話し方が変わらないか。</p>
+<p>「分割あり(X2と同じ結合)」は、Family X2で正式に使っているつなぎ方(間の長さを550〜880ミリ秒にする)で、同じ2つの音声をつなぎ直したものです(12月26日に追加)。「Trial時の結合」は0.2秒の無音を足しただけのもので、正式な仕様ではありません(参考)。</p>
+<p>このページの「切れ目の無音」は3つの音声を同じ測り方で比べた値です。X2の仕様の測り方では「X2と同じ結合」の間は記事1 550ミリ秒・記事2 550ミリ秒です(無音と見なす音の大きさの線引きが少し違うため、数値がずれます)。</p>
 <h2 id='adv'>Advancedの冒頭の段落</h2>
 <h3 id='ho'>記事1: 外ではしっかりしている子が、家でだけ感情を爆発させる</h3>
 <div class='seam' lang='en'>Adults who used to be like this, and people who have seen a sibling act this way, have their own thoughts, too.<span class='mark' lang='ja'>▲ここがつなぎ目▼</span>Without assuming we know the reason or blaming the child or the parent, how should we understand this difference?</div>
 <div class='cond cur'><b>分割なし(現行) ― 同じ文の切れ目。つないでいません</b><span class='num'>切れ目の無音 370ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/ho_S1_seam.mp3'></audio><span class='num'>段落全体(24.5秒): 切れ目は 13.8秒 から 14.1秒</span><audio controls preload='none' src='audio/ho_S1.mp3'></audio></div>
-<div class='cond'><b>分割あり ― ここでつないでいます</b><span class='num'>切れ目の無音 210ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/ho_P1_seam.mp3'></audio><span class='num'>段落全体(25.9秒): 切れ目は 14.2秒 から 14.4秒</span><audio controls preload='none' src='audio/ho_P1.mp3'></audio></div>
+<div class='cond'><b>分割あり(X2と同じ結合: 実測510ミリ秒) ― ここでつないでいます</b><span class='num'>切れ目の無音 510ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/ho_J1_seam.mp3'></audio><span class='num'>段落全体(26.2秒): 切れ目は 14.2秒 から 14.7秒</span><audio controls preload='none' src='audio/ho_J1.mp3'></audio></div>
+<div class='cond'><b>分割あり(参考) ― Trial時の結合(正式仕様ではない・0.2秒の無音を追加)</b><span class='num'>切れ目の無音 210ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/ho_P1_seam.mp3'></audio><span class='num'>段落全体(25.9秒): 切れ目は 14.2秒 から 14.4秒</span><audio controls preload='none' src='audio/ho_P1.mp3'></audio></div>
 <details><summary>段落の英文すべて</summary><div lang='en'><p>Why does a child people call sensible outside let their feelings burst out only at home? Parents have their own worries. Adults who used to be like this, and people who have seen a sibling act this way, have their own thoughts, too. Without assuming we know the reason or blaming the child or the parent, how should we understand this difference? Here, we bring together the voices of three people with different roles and lives.</p></div></details>
 <h3 id='jb'>記事2: 出産直後の夫の転職を応援できるか</h3>
 <div class='seam' lang='en'>Even if you wanted to protect his health, thinking about your household budget and raising a child could make you unsure whether to stop him or support him.<span class='mark' lang='ja'>▲ここがつなぎ目▼</span>What should you check first to know whether you can support him?</div>
 <div class='cond cur'><b>分割なし(現行) ― 同じ文の切れ目。つないでいません</b><span class='num'>切れ目の無音 300ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/jb_S1_seam.mp3'></audio><span class='num'>段落全体(27.0秒): 切れ目は 17.6秒 から 17.9秒</span><audio controls preload='none' src='audio/jb_S1.mp3'></audio></div>
-<div class='cond'><b>分割あり ― ここでつないでいます</b><span class='num'>切れ目の無音 240ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/jb_P1_seam.mp3'></audio><span class='num'>段落全体(27.3秒): 切れ目は 17.0秒 から 17.3秒</span><audio controls preload='none' src='audio/jb_P1.mp3'></audio></div>
+<div class='cond'><b>分割あり(X2と同じ結合: 実測530ミリ秒) ― ここでつないでいます</b><span class='num'>切れ目の無音 530ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/jb_J1_seam.mp3'></audio><span class='num'>段落全体(27.6秒): 切れ目は 17.0秒 から 17.6秒</span><audio controls preload='none' src='audio/jb_J1.mp3'></audio></div>
+<div class='cond'><b>分割あり(参考) ― Trial時の結合(正式仕様ではない・0.2秒の無音を追加)</b><span class='num'>切れ目の無音 240ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/jb_P1_seam.mp3'></audio><span class='num'>段落全体(27.3秒): 切れ目は 17.0秒 から 17.3秒</span><audio controls preload='none' src='audio/jb_P1.mp3'></audio></div>
 <details><summary>段落の英文すべて</summary><div lang='en'><p>If your child had just been born and your husband said he wanted to change jobs, even though his income and days off would both go down, what would you think? Even if you wanted to protect his health, thinking about your household budget and raising a child could make you unsure whether to stop him or support him. What should you check first to know whether you can support him? Here, let’s hear from three people in different situations and with different lives, and think about it through their experiences.</p></div></details>
 <h2>参考</h2>
-<p>同じ原稿・同じ話者・同じモデル・同じ指示文で作った試作です。「分割あり」は、前半と後半を別々に読ませ、間に0.2秒の無音を足してつないでいます。公開中の記事は変わっていません。音声は12月25日の試作と同じもので、短い音声はそこから切り出しただけです。</p>
-<details><summary>速さの測定値(各条件2回。このページで聴けるのは1回目)</summary><ul>
+<p>同じ原稿・同じ話者・同じモデル・同じ指示文で作った試作です。音声は12月25日の試作と同じもので、作り直していません。公開中の記事は変わっていません。</p>
+<details><summary>速さの測定値(12月25日の試作。各条件2回。このページで聴けるのは1回目)</summary><ul>
 <li>記事1 分割なし 1回目: 全体 188語/分、無音を除く 201語/分</li>
 <li>記事1 分割なし 2回目: 全体 185語/分、無音を除く 205語/分</li>
-<li>記事1 分割あり 1回目: 全体 178語/分、無音を除く 190語/分</li>
-<li>記事1 分割あり 2回目: 全体 186語/分、無音を除く 207語/分</li>
+<li>記事1 分割あり(Trial時の結合) 1回目: 全体 178語/分、無音を除く 190語/分</li>
+<li>記事1 分割あり(Trial時の結合) 2回目: 全体 186語/分、無音を除く 207語/分</li>
 <li>記事2 分割なし 1回目: 全体 204語/分、無音を除く 216語/分</li>
 <li>記事2 分割なし 2回目: 全体 189語/分、無音を除く 209語/分</li>
-<li>記事2 分割あり 1回目: 全体 201語/分、無音を除く 217語/分</li>
-<li>記事2 分割あり 2回目: 全体 195語/分、無音を除く 214語/分</li>
+<li>記事2 分割あり(Trial時の結合) 1回目: 全体 201語/分、無音を除く 217語/分</li>
+<li>記事2 分割あり(Trial時の結合) 2回目: 全体 195語/分、無音を除く 214語/分</li>
 </ul></details>
 </body></html>
