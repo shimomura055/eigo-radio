@@ -1,38 +1,34 @@
 <!DOCTYPE html>
 <html lang='ja'><head><meta name="robots" content="noindex,nofollow"><meta name="eigo-radio-dev-page" content="v1" data-purpose="trial_compare"><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
-<title>Y2の冒頭の段落を2つに分けて読ませる比較(試作)</title>
+<title>Y2冒頭段落の分割: つなぎ目の確認(試作)</title>
 <style>body{font-family:-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;line-height:1.6;max-width:760px;margin:0 auto;padding:10px;color:#222}
-h1{font-size:1.25rem}h2{font-size:1.15rem;border-bottom:2px solid #456;margin-top:28px}h3{font-size:1.05rem;margin-top:22px}h4{font-size:1rem;margin:0 0 4px}
-.card{border:1px solid #ccd;border-radius:8px;padding:10px;margin:14px 0}.cond{margin:10px 0;padding:6px;border-radius:6px}.cur{background:#eef4fb}
-.cond b{display:block;font-size:.95rem}.num{display:block;font-size:.82rem;color:#444}audio{width:100%}
-.en{background:#f6f7fa;border-radius:6px;padding:8px;margin:6px 0;font-size:.95rem}details{font-size:.85rem}
-.wrap{overflow-x:auto}table{border-collapse:collapse;font-size:.82rem}td,th{border:1px solid #ccd;padding:3px 6px;text-align:right}th:first-child,td:first-child{text-align:left}
-td.t{text-align:left}</style></head><body><div id="eigo-radio-dev-banner" style="background:#fff3cd;border:1px solid #e0c36a;padding:6px 10px;font-size:.85rem;margin:0 0 6px;color:#222">開発・Trial用ページです(Production判断用ではありません)</div>
-<h1>Y2の冒頭の段落を2つに分けて読ませる比較(試作)</h1>
-<p>同じ原稿・同じ話者(Aoede)・同じモデル(Gemini 3.8 Flash Lite TTS)・同じ指示文(現行PD06)で、冒頭の段落を<b>1回で読ませた音声</b>と、<b>文の切れ目で2つに分けて読ませてつないだ音声</b>を比べます。つなぎ目には0.2秒の無音を足しています(Y系の分割で使っている値)。公開中の記事は変わっていません。</p>
-<p>聞いていただきたい点: (1)遅く聞こえるか (2)つなぎ目が自然か (3)前半と後半で声・音量・話し方がそろっているか。</p>
-<p><a href="#sum">数値まとめ</a></p>
+h1{font-size:1.2rem}h2{font-size:1.05rem;margin-top:20px}h3{font-size:1.1rem;border-bottom:2px solid #456;margin-top:28px}
+.seam{background:#f6f7fa;border-radius:6px;padding:8px;margin:8px 0}.mark{display:block;color:#b00;font-weight:bold;margin:4px 0}
+.cond{margin:10px 0;padding:8px;border:1px solid #ccd;border-radius:8px}.cur{background:#eef4fb}
+.num{display:block;font-size:.85rem;color:#444}audio{width:100%}details{font-size:.85rem;margin:6px 0}</style></head><body><div id="eigo-radio-dev-banner" style="background:#fff3cd;border:1px solid #e0c36a;padding:6px 10px;font-size:.85rem;margin:0 0 6px;color:#222">開発・Trial用ページです(Production判断用ではありません)</div>
+<h1>Y2冒頭段落の分割: つなぎ目の確認(試作)</h1>
+<p><b>分けて読ませた音声のつなぎ目が、自然に聞こえるかを確かめるページです。</b><br>各記事のつなぎ目は1か所です。下の短い音声(つなぎ目の前後 約3秒ずつ)で、「分割なし(現行)」と「分割あり」を聴き比べてください。<br>確認してほしい点: (1)間の長さが自然か (2)つなぎ目の前後で声の高さ・音量・話し方が変わらないか。</p>
 <h2 id='adv'>Advancedの冒頭の段落</h2>
-<div class='card' id='ho'><h3>記事: 外ではしっかりしている子が、家でだけ感情を爆発させる</h3>
-<div class='cond cur'><b>分割なし(現行)</b><audio controls preload='none' src='audio/ho_S1.mp3'></audio><span class='num'>24.5秒 ・ 全体 188語/分 ・ 無音を除く 201語/分</span></div>
-<div class='cond'><b>分割あり</b><audio controls preload='none' src='audio/ho_P1.mp3'></audio><span class='num'>25.9秒 ・ 全体 178語/分 ・ 無音を除く 190語/分 ・ つなぎ目の無音 210ミリ秒</span></div>
-<p>分割位置: 3番目の文の後(前半43語・後半33語)。</p><div class='en'><p>Why does a child people call sensible outside let their feelings burst out only at home? Parents have their own worries. Adults who used to be like this, and people who have seen a sibling act this way, have their own thoughts, too. Without assuming we know the reason or blaming the child or the parent, how should we understand this difference? Here, we bring together the voices of three people with different roles and lives.</p></div></div>
-<div class='card' id='jb'><h3>記事: 出産直後の夫の転職を応援できるか</h3>
-<div class='cond cur'><b>分割なし(現行)</b><audio controls preload='none' src='audio/jb_S1.mp3'></audio><span class='num'>27.0秒 ・ 全体 204語/分 ・ 無音を除く 216語/分</span></div>
-<div class='cond'><b>分割あり</b><audio controls preload='none' src='audio/jb_P1.mp3'></audio><span class='num'>27.3秒 ・ 全体 201語/分 ・ 無音を除く 217語/分 ・ つなぎ目の無音 240ミリ秒</span></div>
-<p>分割位置: 2番目の文の後(前半59語・後半32語)。</p><div class='en'><p>If your child had just been born and your husband said he wanted to change jobs, even though his income and days off would both go down, what would you think? Even if you wanted to protect his health, thinking about your household budget and raising a child could make you unsure whether to stop him or support him. What should you check first to know whether you can support him? Here, let’s hear from three people in different situations and with different lives, and think about it through their experiences.</p></div></div>
-<h2 id='sum'>数値まとめ</h2>
-<p>各条件を2回ずつ作りました。上で聞けるのは1回目です(良い方を選んではいません)。2回目も同じ測り方で並べます。</p>
-<div class='wrap'><table><tr><th>記事・条件・回</th><th>長さ(秒)</th><th>全体 語/分</th><th>無音を除く 語/分</th><th>切れ目の無音(ミリ秒)</th></tr>
-<tr><td>記事1 分割なし 1回目</td><td>24.5</td><td>188</td><td>201</td><td>370</td></tr>
-<tr><td>記事1 分割なし 2回目</td><td>24.9</td><td>185</td><td>205</td><td>740</td></tr>
-<tr><td>記事1 分割あり 1回目</td><td>25.9</td><td>178</td><td>190</td><td>210</td></tr>
-<tr><td>記事1 分割あり 2回目</td><td>24.7</td><td>186</td><td>207</td><td>240</td></tr>
-<tr><td>記事2 分割なし 1回目</td><td>27.0</td><td>204</td><td>216</td><td>300</td></tr>
-<tr><td>記事2 分割なし 2回目</td><td>29.1</td><td>189</td><td>209</td><td>480</td></tr>
-<tr><td>記事2 分割あり 1回目</td><td>27.3</td><td>201</td><td>217</td><td>240</td></tr>
-<tr><td>記事2 分割あり 2回目</td><td>28.2</td><td>195</td><td>214</td><td>250</td></tr>
-</table></div>
-<p>分割なしの「切れ目の無音」は、同じ文の切れ目の位置を音の長さから推定した値です。</p>
-<p>記事1は1回目だけ見ると「分割あり」が遅く出ていますが、2回目は同じ速さでした。2回を通して、分割で遅くなる傾向は測定では確認できませんでした。</p>
+<h3 id='ho'>記事1: 外ではしっかりしている子が、家でだけ感情を爆発させる</h3>
+<div class='seam' lang='en'>Adults who used to be like this, and people who have seen a sibling act this way, have their own thoughts, too.<span class='mark' lang='ja'>▲ここがつなぎ目▼</span>Without assuming we know the reason or blaming the child or the parent, how should we understand this difference?</div>
+<div class='cond cur'><b>分割なし(現行) ― 同じ文の切れ目。つないでいません</b><span class='num'>切れ目の無音 370ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/ho_S1_seam.mp3'></audio><span class='num'>段落全体(24.5秒): 切れ目は 13.8秒 から 14.1秒</span><audio controls preload='none' src='audio/ho_S1.mp3'></audio></div>
+<div class='cond'><b>分割あり ― ここでつないでいます</b><span class='num'>切れ目の無音 210ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/ho_P1_seam.mp3'></audio><span class='num'>段落全体(25.9秒): 切れ目は 14.2秒 から 14.4秒</span><audio controls preload='none' src='audio/ho_P1.mp3'></audio></div>
+<details><summary>段落の英文すべて</summary><div lang='en'><p>Why does a child people call sensible outside let their feelings burst out only at home? Parents have their own worries. Adults who used to be like this, and people who have seen a sibling act this way, have their own thoughts, too. Without assuming we know the reason or blaming the child or the parent, how should we understand this difference? Here, we bring together the voices of three people with different roles and lives.</p></div></details>
+<h3 id='jb'>記事2: 出産直後の夫の転職を応援できるか</h3>
+<div class='seam' lang='en'>Even if you wanted to protect his health, thinking about your household budget and raising a child could make you unsure whether to stop him or support him.<span class='mark' lang='ja'>▲ここがつなぎ目▼</span>What should you check first to know whether you can support him?</div>
+<div class='cond cur'><b>分割なし(現行) ― 同じ文の切れ目。つないでいません</b><span class='num'>切れ目の無音 300ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/jb_S1_seam.mp3'></audio><span class='num'>段落全体(27.0秒): 切れ目は 17.6秒 から 17.9秒</span><audio controls preload='none' src='audio/jb_S1.mp3'></audio></div>
+<div class='cond'><b>分割あり ― ここでつないでいます</b><span class='num'>切れ目の無音 240ミリ秒(実測)</span><span class='num'>短い音声: 再生して 3.0秒 の位置が切れ目</span><audio controls preload='none' src='audio/jb_P1_seam.mp3'></audio><span class='num'>段落全体(27.3秒): 切れ目は 17.0秒 から 17.3秒</span><audio controls preload='none' src='audio/jb_P1.mp3'></audio></div>
+<details><summary>段落の英文すべて</summary><div lang='en'><p>If your child had just been born and your husband said he wanted to change jobs, even though his income and days off would both go down, what would you think? Even if you wanted to protect his health, thinking about your household budget and raising a child could make you unsure whether to stop him or support him. What should you check first to know whether you can support him? Here, let’s hear from three people in different situations and with different lives, and think about it through their experiences.</p></div></details>
+<h2>参考</h2>
+<p>同じ原稿・同じ話者・同じモデル・同じ指示文で作った試作です。「分割あり」は、前半と後半を別々に読ませ、間に0.2秒の無音を足してつないでいます。公開中の記事は変わっていません。音声は12月25日の試作と同じもので、短い音声はそこから切り出しただけです。</p>
+<details><summary>速さの測定値(各条件2回。このページで聴けるのは1回目)</summary><ul>
+<li>記事1 分割なし 1回目: 全体 188語/分、無音を除く 201語/分</li>
+<li>記事1 分割なし 2回目: 全体 185語/分、無音を除く 205語/分</li>
+<li>記事1 分割あり 1回目: 全体 178語/分、無音を除く 190語/分</li>
+<li>記事1 分割あり 2回目: 全体 186語/分、無音を除く 207語/分</li>
+<li>記事2 分割なし 1回目: 全体 204語/分、無音を除く 216語/分</li>
+<li>記事2 分割なし 2回目: 全体 189語/分、無音を除く 209語/分</li>
+<li>記事2 分割あり 1回目: 全体 201語/分、無音を除く 217語/分</li>
+<li>記事2 分割あり 2回目: 全体 195語/分、無音を除く 214語/分</li>
+</ul></details>
 </body></html>
