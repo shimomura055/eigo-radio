@@ -152,6 +152,15 @@
         return '<div class="gr"><h4 class="nh">' + esc(it.heading) + '</h4><dl>' + it.fields.map(function (f) { return '<dt>' + esc(f.label) + '</dt><dd>' + f.html + '</dd>'; }).join('') + '</dl></div>';
       }).join(''), { label: 'NUANCE', id: 'nuance', cls: 'blk-nuance' });
     }
+    if (art && art.sources && art.sources.length) {   // rev01-zi: 出典一覧(article.sources。キー無し=カードなし=派生元と同一)。折りたたみ(初期閉)・外部リンクは新規タブ
+      var SDK = { published: '公表日', release: '発表日', retrieved: '取得日' };
+      out += card('出典', '<details class="src-det"><summary>出典一覧(' + art.sources.length + '件)を見る</summary><ul class="src-list">' + art.sources.map(function (s) {
+        return '<li class="src-item"><div class="src-name">' + esc(s.name) + (s.original_publisher ? '<span class="src-orig">(原出所: ' + esc(s.original_publisher) + ')</span>' : '') + '</div>' +
+          (s.title ? '<div class="src-title">' + esc(s.title) + '</div>' : '') +
+          '<div class="src-date"><span class="src-dk">' + esc(SDK[s.date_kind] || '') + '</span> <time datetime="' + esc(s.date) + '">' + esc(s.date) + '</time></div>' +
+          '<div class="src-link"><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url) + '</a></div></li>';
+      }).join('') + '</ul></details>', { label: 'SOURCES', id: 'sources', cls: 'blk-sources' });
+    }
     $('content').innerHTML = out;
     emphasize();
     sentEls = {};
