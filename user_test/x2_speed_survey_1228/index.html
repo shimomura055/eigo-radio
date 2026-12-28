@@ -1,0 +1,74 @@
+<!doctype html><html lang="ja"><head><meta name="robots" content="noindex,nofollow"><meta name="eigo-radio-dev-page" content="v1" data-purpose="other_dev"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family X2 音声速度の実態調査</title>
+<style>body{font-family:Meiryo,sans-serif;max-width:1100px;margin:0 auto;padding:12px;line-height:1.7;color:#222}img{max-width:100%;height:auto;border:1px solid #ddd}
+table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}th{background:#f3f3f3}.sc{overflow-x:auto}.n{font-size:13px;color:#555}
+.box{background:#fff8ec;border:1px solid #e8c78f;padding:8px 14px}h2{border-bottom:2px solid #d9730d;margin-top:32px}</style></head><body><div id="eigo-radio-dev-banner" style="background:#fff3cd;border:1px solid #e0c36a;padding:6px 10px;font-size:.85rem;margin:0 0 6px;color:#222">開発・Trial用ページです(Production判断用ではありません)</div>
+<h1>Family X2 音声速度の実態調査(2026-12-28)</h1>
+<p>現状把握だけの調査です。音声の作り直し、指示文の変更、速度の補正はしていません。記録と完成音声を測っただけです。</p>
+<div class="box"><b>結論</b><ul>
+<li>記事全体では速度はそろっています(実質の発話速度の8割が、Standard 160〜175、Advanced 161〜178語/分)。大きくばらつくのは、1回の音声生成(区間)ごとです(同じ記事の中の最速と最遅の差は中央値で約31語/分)。</li>
+<li>今の仕様では、1回に渡す語数(33〜101語)が長いほど速くなる傾向は、語/分で見るとほぼありません(相関係数 Standard +0.03、Advanced -0.02。0は無関係、1は完全に連動)。音節で数えると弱い傾向があります(+0.18/+0.20)。</li>
+<li>生成した日や時間帯に速い音声が集中する様子はありません。特定の日を境にした急な変化も見えません(Standardの音節/秒だけ、期間を通じてわずかに上がっています)。</li>
+<li>No.125 Standard Part 1は、語/分で見ると他の記事のPart 1の中で最も速い部類です。録り直し前は5番目、録り直し後は1番目(62記事中)。</li>
+<li>原因の推測: (1)生成のたびに速さが揺れる (2)この原稿は短い単語と短い文が多く、語/分が大きく出やすい。どちらも推測で、実験では確かめていません。</li></ul></div>
+<h2>調べた対象</h2><ul>
+<li>音声を生成した日時: 2026-11-16〜2026-12-28(記事の公開日ではありません)</li>
+<li>記事: 66本。記事の比較には、各記事の最新の版を使いました(Standard 62本・353区間、Advanced 62本・352区間)。</li>
+<li>長さ・時期の分析には、今の仕様で採用された版すべて(971区間)と、録音し直しや不採用を含む生の録音(417本、2026-12-08以降だけ記録があります)を使いました。</li>
+<li>対象は本文(Full Story Part 1〜3)だけです。以前の指示文のStandard(60区間)、予備の指示文(18区間)、廃止した締めの1文(58区間)は本体の集計に入れていません。</li></ul>
+<h3>言葉の説明</h3><ul>
+<li>区間: 音声生成AIに1回で渡した原稿1つ分の音声。</li>
+<li>全体の速度(WPM): 1分あたりの語数。文の間の無音も含みます(最初と最後の無音は除く)。</li>
+<li>実質の発話速度: 0.25秒以上の無音をポーズとして除いた、1分あたりの語数。無音は、その音声の大きい部分より35dB以上小さい所です。</li>
+<li>音節/秒: 単語の長さの影響を減らすための補足の指標。つづりから機械的に数えた概算です。</li></ul>
+<p class="n">本文の音声は、すべて生成後に機械で6%ゆっくりにしています。この調査の数値は、特に断らない限り、ゆっくりにした後(実際に聞こえる音声)の値です。</p>
+<h2>1. 速度のばらつき</h2><h3>区間ごと</h3><div class='sc'><table><tr><th>難易度</th><th>指標</th><th>件数</th><th>平均</th><th>中央値</th><th>最小</th><th>最大</th><th>8割が入る幅</th><th>ばらつき(変動係数)</th></tr><tr><td>Standard</td><td>実質の発話速度(語/分・ポーズ除く)</td><td>353</td><td>168</td><td>167</td><td>136</td><td>214</td><td>151〜187</td><td>8.2%</td></tr><tr><td>Standard</td><td>全体の速度(語/分・ポーズ込み)</td><td>353</td><td>144</td><td>144</td><td>121</td><td>179</td><td>131〜158</td><td>7.2%</td></tr><tr><td>Standard</td><td>音節/秒(ポーズ除く・概算)</td><td>353</td><td>3.94</td><td>3.92</td><td>3.05</td><td>4.90</td><td>3.60〜4.30</td><td>7.2%</td></tr><tr><td>Advanced</td><td>実質の発話速度(語/分・ポーズ除く)</td><td>352</td><td>170</td><td>169</td><td>135</td><td>220</td><td>154〜188</td><td>7.9%</td></tr><tr><td>Advanced</td><td>全体の速度(語/分・ポーズ込み)</td><td>352</td><td>156</td><td>155</td><td>122</td><td>188</td><td>142〜171</td><td>7.3%</td></tr><tr><td>Advanced</td><td>音節/秒(ポーズ除く・概算)</td><td>352</td><td>4.34</td><td>4.34</td><td>3.53</td><td>5.24</td><td>3.99〜4.67</td><td>6.5%</td></tr></table></div><p><a href='fig1_dist.png'><img src='fig1_dist.png' alt='fig1_dist'></a></p>
+<h3>Partごと</h3><div class='sc'><table><tr><th>難易度</th><th>指標</th><th>件数</th><th>平均</th><th>中央値</th><th>最小</th><th>最大</th><th>8割が入る幅</th><th>ばらつき(変動係数)</th></tr><tr><td>Standard</td><td>実質の発話速度(語/分・ポーズ除く)</td><td>186</td><td>168</td><td>167</td><td>147</td><td>209</td><td>155〜182</td><td>6.4%</td></tr><tr><td>Standard</td><td>全体の速度(語/分・ポーズ込み)</td><td>186</td><td>144</td><td>144</td><td>124</td><td>165</td><td>134〜157</td><td>5.8%</td></tr><tr><td>Standard</td><td>音節/秒(ポーズ除く・概算)</td><td>186</td><td>3.95</td><td>3.95</td><td>3.37</td><td>4.73</td><td>3.67〜4.22</td><td>5.4%</td></tr><tr><td>Advanced</td><td>実質の発話速度(語/分・ポーズ除く)</td><td>186</td><td>169</td><td>169</td><td>148</td><td>198</td><td>156〜183</td><td>5.8%</td></tr><tr><td>Advanced</td><td>全体の速度(語/分・ポーズ込み)</td><td>186</td><td>155</td><td>155</td><td>131</td><td>179</td><td>143〜167</td><td>5.8%</td></tr><tr><td>Advanced</td><td>音節/秒(ポーズ除く・概算)</td><td>186</td><td>4.33</td><td>4.33</td><td>3.72</td><td>4.90</td><td>4.04〜4.60</td><td>5.1%</td></tr></table></div><h3>記事ごと(本文全体)</h3><div class='sc'><table><tr><th>難易度</th><th>指標</th><th>件数</th><th>平均</th><th>中央値</th><th>最小</th><th>最大</th><th>8割が入る幅</th><th>ばらつき(変動係数)</th></tr><tr><td>Standard</td><td>実質の発話速度(語/分・ポーズ除く)</td><td>62</td><td>167</td><td>168</td><td>150</td><td>180</td><td>160〜175</td><td>4.1%</td></tr><tr><td>Standard</td><td>全体の速度(語/分・ポーズ込み)</td><td>62</td><td>144</td><td>144</td><td>132</td><td>153</td><td>137〜151</td><td>3.7%</td></tr><tr><td>Standard</td><td>音節/秒(ポーズ除く・概算)</td><td>62</td><td>3.95</td><td>3.95</td><td>3.56</td><td>4.46</td><td>3.74〜4.13</td><td>4.1%</td></tr><tr><td>Advanced</td><td>実質の発話速度(語/分・ポーズ除く)</td><td>62</td><td>169</td><td>169</td><td>155</td><td>187</td><td>161〜178</td><td>4.1%</td></tr><tr><td>Advanced</td><td>全体の速度(語/分・ポーズ込み)</td><td>62</td><td>155</td><td>154</td><td>141</td><td>167</td><td>148〜164</td><td>3.8%</td></tr><tr><td>Advanced</td><td>音節/秒(ポーズ除く・概算)</td><td>62</td><td>4.34</td><td>4.33</td><td>4.08</td><td>4.60</td><td>4.16〜4.54</td><td>3.2%</td></tr></table></div><p><a href='fig2_articles.png'><img src='fig2_articles.png' alt='fig2_articles'></a></p><p class='n'>記事は匿名の番号(A01〜)です。番号は生成した順です。</p>
+<div class='sc'><table><tr><th>難易度</th><th>同じ記事のPart間の差(中央値/最大)</th><th>同じ記事の区間間の差(中央値/最大)</th></tr><tr><td>Standard</td><td>15 / 41語/分</td><td>31 / 64語/分</td></tr><tr><td>Advanced</td><td>14 / 32語/分</td><td>31 / 53語/分</td></tr></table></div>
+<ul><li>区間の速さの違いのうち、「どの記事か」で説明できるのはStandard 25%、Advanced 29%でした(偶然でも約17%になります)。残りは同じ記事の中の区間ごとの違いです。</li><li>StandardとAdvancedの実質の発話速度はほぼ同じです(記事ごとの差の中央値 -1語/分)。全体の速度はStandardが12語/分遅く、これは無音が多いためです(無音の割合の中央値 14%と8%)。</li></ul>
+<h3>No.125 Standard Part 1はどの程度速いか</h3>
+<div class='sc'><table><tr><th>指標</th><th>全記事のPart 1の中央値</th><th>録り直し前: Part 1内の順位</th><th>録り直し後: Part 1内の順位</th><th>録り直し前: 全区間内の順位</th><th>録り直し後: 全区間内の順位</th></tr><tr><td>実質の発話速度(語/分・ポーズ除く)</td><td>166</td><td>191(速い方から5番目/62)</td><td>209(速い方から1番目/62)</td><td>191(速い方から19番目/349)</td><td>209(速い方から4番目/349)</td></tr><tr><td>全体の速度(語/分・ポーズ込み)</td><td>142</td><td>161(速い方から3番目/62)</td><td>162(速い方から2番目/62)</td><td>161(速い方から20番目/349)</td><td>162(速い方から16番目/349)</td></tr><tr><td>音節/秒(ポーズ除く・概算)</td><td>3.98</td><td>3.90(速い方から38番目/62)</td><td>4.27(速い方から4番目/62)</td><td>3.90(速い方から187番目/349)</td><td>4.27(速い方から41番目/349)</td></tr></table></div><p><a href='fig3_part1.png'><img src='fig3_part1.png' alt='fig3_part1'></a></p>
+<ul><li>録り直し前は12-27 09:30、録り直し後は12-28 13:19に生成した音声です。同じ原稿(101語)です。</li>
+<li>録り直し後は、無音が区間の22%(前は15%)と長く、声を出している部分は速くなりました。そのため全体の速度はほぼ同じ(161と162語/分)で、実質の発話速度は上がっています。</li>
+<li>この原稿は1語あたりの音節が約1.23(Standardの区間の中央値は約1.40)、1文の平均が約6語(中央値は約8語)で、短い単語と短い文が多い原稿です。そのため録り直し前の版は、語/分では上位でも、音節/秒では真ん中付近でした。</li>
+<li>同じ記事のStandardのPart 2・Part 3は168・169語/分で、ふつうの範囲です。</li></ul>
+<h2>2. 原稿の長さと速度</h2><h3>1回に渡した語数</h3>
+<div class='sc'><table><tr><th>難易度</th><th>指標</th><th>相関係数(採用版。かっこ内は95%の幅)</th><th>同じ記事の中だけで比べた場合</th><th>生の録音</th><th>10語増えた時の変化</th></tr><tr><td>Standard</td><td>実質の発話速度(語/分・ポーズ除く)</td><td>+0.03(-0.07〜+0.13)</td><td>+0.02</td><td>+0.13</td><td>+0.34</td></tr><tr><td>Standard</td><td>全体の速度(語/分・ポーズ込み)</td><td>+0.11(+0.01〜+0.19)</td><td>+0.11</td><td>+0.16</td><td>+0.99</td></tr><tr><td>Standard</td><td>音節/秒(ポーズ除く・概算)</td><td>+0.18(+0.08〜+0.27)</td><td>+0.21</td><td>+0.20</td><td>+0.04</td></tr><tr><td>Advanced</td><td>実質の発話速度(語/分・ポーズ除く)</td><td>-0.02(-0.15〜+0.11)</td><td>-0.01</td><td>-0.03</td><td>-0.20</td></tr><tr><td>Advanced</td><td>全体の速度(語/分・ポーズ込み)</td><td>-0.07(-0.20〜+0.07)</td><td>+0.07</td><td>-0.01</td><td>-0.57</td></tr><tr><td>Advanced</td><td>音節/秒(ポーズ除く・概算)</td><td>+0.20(+0.06〜+0.35)</td><td>+0.20</td><td>+0.21</td><td>+0.04</td></tr></table></div><p><a href='fig4_words.png'><img src='fig4_words.png' alt='fig4_words'></a></p>
+<div class='sc'><table><tr><th>難易度</th><th>入力語数</th><th>件数</th><th>実質の発話速度(中央値)</th><th>全体の速度(中央値)</th><th>音節/秒(中央値)</th></tr><tr><td>Standard</td><td>0-50語</td><td>37</td><td>168</td><td>142</td><td>3.88</td></tr><tr><td>Standard</td><td>51-65語</td><td>190</td><td>166</td><td>143</td><td>3.90</td></tr><tr><td>Standard</td><td>66-80語</td><td>191</td><td>168</td><td>146</td><td>3.94</td></tr><tr><td>Standard</td><td>81-100語</td><td>42</td><td>166</td><td>142</td><td>4.07</td></tr><tr><td>Standard</td><td>101以上語</td><td>3</td><td>191</td><td>161</td><td>3.91</td></tr><tr><td>Advanced</td><td>0-50語</td><td>56</td><td>171</td><td>154</td><td>4.22</td></tr><tr><td>Advanced</td><td>51-65語</td><td>199</td><td>169</td><td>155</td><td>4.33</td></tr><tr><td>Advanced</td><td>66-80語</td><td>189</td><td>169</td><td>156</td><td>4.39</td></tr><tr><td>Advanced</td><td>81-100語</td><td>63</td><td>168</td><td>155</td><td>4.42</td></tr><tr><td>Advanced</td><td>101以上語</td><td>1</td><td>179</td><td>142</td><td>4.23</td></tr></table></div>
+<p class='n'>今の仕様は本文を約100語以下に分けて生成します。それより長い入力の傾向は、この調査の範囲では分かりません。</p>
+<h3>1つの英文の長さ</h3><p><a href='fig5_sentence.png'><img src='fig5_sentence.png' alt='fig5_sentence'></a></p>
+<div class='sc'><table><tr><th>難易度</th><th>文の長さ</th><th>文の数</th><th>発話速度の中央値(語/分)</th></tr><tr><td>Standard</td><td>3-5語の文</td><td>655</td><td>188</td></tr><tr><td>Standard</td><td>6-8語の文</td><td>862</td><td>185</td></tr><tr><td>Standard</td><td>9-12語の文</td><td>755</td><td>180</td></tr><tr><td>Standard</td><td>13-17語の文</td><td>280</td><td>174</td></tr><tr><td>Standard</td><td>18以上語の文</td><td>96</td><td>169</td></tr><tr><td>Advanced</td><td>3-5語の文</td><td>618</td><td>194</td></tr><tr><td>Advanced</td><td>6-8語の文</td><td>702</td><td>190</td></tr><tr><td>Advanced</td><td>9-12語の文</td><td>688</td><td>188</td></tr><tr><td>Advanced</td><td>13-17語の文</td><td>365</td><td>183</td></tr><tr><td>Advanced</td><td>18以上語の文</td><td>142</td><td>173</td></tr></table></div>
+<ul><li>短い文ほど少し速い傾向です(相関係数 Standard -0.18、Advanced -0.14。弱い関係)。長い文が速くなる傾向はありません。</li>
+<li>文ごとの速度は、手元の聞き取りソフトで単語の時刻を取って測りました(3語以上の文。Standard 2648文、Advanced 2515文)。短い文は時刻の誤差の影響が大きいので、目安です。文の中だけを測るため、区間の値より大きく出ます。</li>
+<li>語/分は単語の長さに強く左右されます。1語あたりの音節が多い原稿ほど語/分は小さく出ます(相関係数 -0.65/-0.69)。一方で音節/秒は大きくなります(+0.54/+0.53)。</li></ul>
+<h2>3. 生成した時期と速度</h2><p><a href='fig6_time.png'><img src='fig6_time.png' alt='fig6_time'></a></p>
+<div class='sc'><table><tr><th>難易度</th><th>生成した時期</th><th>区間数</th><th>実質の発話速度(中央値)</th><th>全体の速度(中央値)</th><th>音節/秒(中央値)</th></tr><tr><td>Standard</td><td>11/16-11/30</td><td>70</td><td>171</td><td>146</td><td>3.79</td></tr><tr><td>Standard</td><td>12/01-12/10</td><td>113</td><td>166</td><td>142</td><td>3.88</td></tr><tr><td>Standard</td><td>12/11-12/20</td><td>177</td><td>164</td><td>143</td><td>3.97</td></tr><tr><td>Standard</td><td>12/21-12/28</td><td>97</td><td>170</td><td>145</td><td>3.98</td></tr><tr><td>Advanced</td><td>11/16-11/30</td><td>119</td><td>169</td><td>155</td><td>4.38</td></tr><tr><td>Advanced</td><td>12/01-12/10</td><td>109</td><td>171</td><td>156</td><td>4.34</td></tr><tr><td>Advanced</td><td>12/11-12/20</td><td>177</td><td>166</td><td>153</td><td>4.36</td></tr><tr><td>Advanced</td><td>12/21-12/28</td><td>97</td><td>173</td><td>160</td><td>4.33</td></tr></table></div>
+<h3>時間帯(日本時間)</h3><div class='sc'><table><tr><th>難易度</th><th>時間帯</th><th>区間数</th><th>実質の発話速度(中央値)</th></tr><tr><td>Standard</td><td>00-06時</td><td>41</td><td>174</td></tr><tr><td>Standard</td><td>06-12時</td><td>96</td><td>169</td></tr><tr><td>Standard</td><td>12-18時</td><td>189</td><td>166</td></tr><tr><td>Standard</td><td>18-24時</td><td>131</td><td>166</td></tr><tr><td>Advanced</td><td>00-06時</td><td>40</td><td>167</td></tr><tr><td>Advanced</td><td>06-12時</td><td>121</td><td>168</td></tr><tr><td>Advanced</td><td>12-18時</td><td>174</td><td>168</td></tr><tr><td>Advanced</td><td>18-24時</td><td>167</td><td>170</td></tr></table></div>
+<ul><li>速い方の上位1割の区間は、Standardで27記事・18日、Advancedで31記事・21日に散らばっています。</li>
+<li>記事ごとの値と生成日の関係は、語/分ではありません(順位相関 +0.08)。Standardの音節/秒だけは新しいほど少し速い関係があります(+0.32)。原因(原稿の違いか、生成AI側の変化か)は分かりません。</li>
+<li>日による違いで説明できる割合はStandard 9%(偶然でも約5%)、Advanced 8%(同5%)と小さく、1日あたりの記事が少ない(7本以下)ため記事の違いと区別できません。</li></ul>
+<h2>4. 生成条件との関係</h2>
+<div class='sc'><table><tr><th>条件</th><th>確認した事実</th></tr><tr><td>音声生成モデル</td><td>Standardはgemini-3.8-flash-tts、Advancedはgemini-3.8-flash-lite-tts。今の仕様の期間中は固定</td></tr><tr><td>話者</td><td>記録にある声はすべて同じ(Aoede)</td></tr><tr><td>指示文</td><td>難易度ごとに固定(11/17に採用)。期間中の本文の指示文は変わっていません</td></tr><tr><td>機械での減速</td><td>6%で固定。実物の長さの比でも確認。速さの違いの原因ではありません</td></tr><tr><td>仕様の変更日</td><td>11/17 今の仕様を採用、11/18 予備の指示を簡素化、12/10 区間の継ぎ目の間を変更し締めの1文を廃止。本文の速さの段差は見えません</td></tr><tr><td>以前のStandard(11/16)</td><td>今より軽いモデルと別の指示文の51区間は実質179語/分。同じ原稿29件で比べると、今の仕様は中央値で10語/分ゆっくり</td></tr></table></div>
+<h3>同じ原稿を録り直した場合</h3><p><a href='fig7_repeat.png'><img src='fig7_repeat.png' alt='fig7_repeat'></a></p>
+<div class='sc'><table><tr><th>難易度</th><th>原稿の数/録音の数</th><th>同じ原稿での揺れ(標準偏差)</th><th>全部の生の録音の揺れ(標準偏差)</th><th>同じ原稿の最速と最遅の差(中央値/最大)</th></tr><tr><td>Standard</td><td>17 / 40</td><td>8.4語/分</td><td>15.6語/分</td><td>10 / 29語/分</td></tr><tr><td>Advanced</td><td>19 / 40</td><td>6.2語/分</td><td>14.4語/分</td><td>6 / 18語/分</td></tr></table></div>
+<p class='n'>この表は6%減速前の値です。録り直した原稿は数が少なく、不合格で録り直したものが多いため、目安です。</p>
+<h2>事実と推測</h2><h3>確認した事実</h3><ul>
+<li>同じモデル・同じ声・同じ指示文・同じ原稿でも、録音のたびに速さが変わります。</li>
+<li>区間ごとの違いは、記事ごとの違いより大きいです。</li>
+<li>単語の短い原稿は、語/分が大きく出ます。</li>
+<li>今の仕様の範囲では、入力語数と語/分の関係はほぼありません。</li></ul>
+<h3>推測(確かめていません)</h3><ul>
+<li>速い区間が出る主な原因は、生成AIの毎回の揺れと、原稿の中身(単語の長さ、文の短さ、感嘆や1語文)の組み合わせだと考えます。</li>
+<li>以前感じた「長いほど速い」は、今より長い入力や以前の作り方で起きた可能性があります。今回の範囲では確かめられません。</li>
+<li>Standardの音節/秒の小さな上昇は、原稿の書き方の変化(1語あたりの音節が中央値1.34から1.39へ)が関係している可能性があります。</li></ul>
+<h2>対策を考えるとしたら(実施していません)</h2><ul>
+<li>区間ごとに速さを測り、速い区間だけを知らせる、または録り直す。</li>
+<li>生成後の減速の率を、区間の速さに合わせて変える。</li>
+<li>指示文で速さを指定する。</li>
+<li>短い単語や短い文が続く原稿の書き方を見直す。</li>
+<li>どの指標(語/分か音節/秒か)と、耳で感じる速さが合うかを先に確かめる。</li></ul>
+<p class="n">どれを選ぶか、どの速さまでをよしとするかは、試聴して決める事項です。</p>
+<h2>限界</h2><ul>
+<li>聞いて感じる速さそのものは測っていません。間の取り方や強弱で、数値と印象がずれることがあります。</li>
+<li>音節数はつづりからの概算です。</li>
+<li>生の録音の記録があるのは12/08以降だけです。</li>
+<li>生成日時が分からない区間が12件あり、時期の分析から除きました。</li></ul></body></html>
