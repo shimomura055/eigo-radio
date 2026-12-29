@@ -360,10 +360,24 @@
   }
 
   /* ===== rev01-i: 点灯中の日本語1文を固定再生バー内に表示(補助表示のみ。再生・点灯ロジックは無変更)。ON/OFF切替・既定ON ===== */
+  /* APP-TITLE-JA-CAPTION-1228: タイトル読み上げ(Topic)の日本語キャプション。字幕欄だけに出す(本文・全文訳・音声は不変)。優先順: ja_align → caption_ja → 訳の表 → 日本語題 */
+  var TITLE_JA_BY_EN = {"Could Fear of Legal Trouble Stop You from Using an AED on a Woman?.": "法的なトラブルが怖くて、女性へのAED使用をためらってしまう？", "AI's Challenge to the Locks Protecting Our Online Lives.": "ネット上の暮らしを守る鍵に、AIが挑む", "AI Saves Time, But Where Does It Go?": "AIで時間は節約できる。では、その時間はどこへ？", "When AI Helps Us Find the Words, Does Care Still Feel Real?": "AIに言葉選びを手伝ってもらっても、思いやりは本物に感じられる？", "If AI Can Translate, Why Learn a Language?.": "AIが翻訳できるなら、なぜ言語を学ぶの？", "After a Bear Was Killed, Can People and Bears Both Be Safe?": "クマが駆除された後、人もクマも安全でいられる？", "What Does It Feel Like to Rip Someone Off?": "人からぼったくるのは、どんな気分？", "When Manga Characters Text Back.": "漫画のキャラクターが返信してくるとき", "Is Carrying Your Backpack in Front Enough?": "リュックは前に抱えれば、それで十分？", "Can a Five-Minute AI Chat Change Your Mind?": "AIと5分話すだけで、考えは変わる？", "A Robot's Off Switch Can't Turn Off Human Feelings.": "ロボットの停止スイッチでは、人の感情は止められない", "An Orange in a Toy Capsule for Her Last High School Lunch.": "高校最後のお弁当に、おもちゃのカプセルに入ったミカン", "Give Up the Keys? What Happens Next?": "車の鍵を手放す？ その後はどうなる？", "Give Up Your License? What Happens Next?": "免許を手放す？ その後はどうなる？", "Can a Picture Help Bridge Two Home Dreams?.": "1枚の絵が、二人の思い描く家の違いを埋める助けになる？", "How Long Before Waiting Feels Like Being Forgotten?": "どれくらい待たされると、忘れられたように感じる？", "Why Ban Phone Calls at ATMs Without a Fine?": "罰金もないのに、なぜATMでの通話を禁止する？", "Could Two-Second Videos Make Ordinary Moments Worth Sharing?.": "2秒の動画で、何気ない瞬間も共有する価値が出てくる？", "Could Ten Million Yen Make Room for a Third Child?.": "1000万円あれば、3人目の子どもを持つ余裕ができる？", "What Makes Wedding Guests Glad They Came?.": "結婚式のゲストが「来てよかった」と思うのは、何があるから？", "Why Can Sleeping In on Weekends Leave You Tired on Monday?.": "週末の寝坊で、なぜ月曜日に疲れが出ることがある？", "Before the Last Light.": "最後の光が消える前に", "The Three-Day Promise.": "3日間の約束", "Can an Insult Stay Within the Bounds of Criticism?": "侮辱は、批評の範囲に収まることがある？", "What the 60 Percent Figure Really Says About Changing Jobs After 35.": "35歳からの転職について「6割」という数字が本当に示すもの", "What Dinner Rule Were People in Their 30s Glad to Drop?": "30代がやめてよかった、夕食の決まりごとは？", "Can Oracle and Micron Earnings Restore Confidence in AI Stocks?": "OracleとMicronの決算は、AI関連株への信頼を取り戻せる？", "Did a Camera Really Film That TV Scene?": "テレビのあの場面は、本当にカメラで撮影されたもの？"};
+  document.body.setAttribute('data-title-caption', '1');
+  function titleCap(sid) {
+    if (!sid) return '';
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (p.kind !== 'topic' || !(p.paragraphs || []).some(function (a) { return a.some(function (s) { return s.sid === sid; }); })) continue;
+      if (typeof p.caption_ja === 'string' && p.caption_ja) return p.caption_ja;
+      var t = (Object.prototype.hasOwnProperty.call(TITLE_JA_BY_EN, art.topic_en) && TITLE_JA_BY_EN[art.topic_en]) || art.title_ja;
+      return typeof t === 'string' && t ? '今日のトピックは「' + t.replace(/「/g, '『').replace(/」/g, '』') + '」です。' : '';
+    }
+    return '';
+  }
   var capText = null;
   function capUpdate() {   // activeG(点灯中の日本語群)の本文だけを表示。群なし/null/日本語なしは空(誤表示しない)。OFF中も更新する(ONへ戻した時に現在の訳を即表示)
     var el = $('jcapT'); if (!el) return;
-    var t = (activeG && jgEls[activeG]) ? jgEls[activeG].map(function (e) { return e.textContent; }).join('') : '';
+    var t = (activeG && jgEls[activeG]) ? jgEls[activeG].map(function (e) { return e.textContent; }).join('') : titleCap(activeSid);
     if (t === capText) return;
     capText = t; el.textContent = t; $('jcap').classList.toggle('empty', !t); $('jcap').scrollTop = 0;
   }
@@ -388,6 +402,7 @@
     if (sid === activeSid) return;
     if (activeSid && sentEls[activeSid]) sentEls[activeSid].classList.remove('on');
     activeSid = sid;
+    capUpdate();
     if (sid && sentEls[sid]) {
       var el = sentEls[sid]; el.classList.add('on');
       if (!A.paused && Date.now() - lastUserScroll > 3500) {
