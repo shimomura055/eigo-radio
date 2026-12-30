@@ -1,0 +1,597 @@
+{
+  "schema": "enduser_build_info_v1",
+  "id": "web",
+  "family": "X2",
+  "asset_build": "rev01-zj",
+  "dev_index_sha256": "236e2f66467614d015268cd9b4e07cdc7fc2ea5961448153b6cd5660a9b36d09",
+  "audio_sha256": {
+    "audio/adv_00.mp3": "9286a50a9a6a5a8471560d83d3cb6eb4e55886d633802904489f33e82ec0b826",
+    "audio/adv_01.mp3": "d120b7b7e2781be33d9f5b3ea6449773f40044550157a17a02f8d77c0818648b",
+    "audio/adv_02.mp3": "1c2298ec7618d6903653cd6984d71826eac05354360080c6cf3045a11d645ca7",
+    "audio/adv_03.mp3": "a097c5b4895db1354403b33770c8869c8852df77b50deba3de7424961b973438",
+    "audio/adv_04.mp3": "02ee36cf44d76d49f55fde25c4a6aaeeb2a67779eb847289c22990e297c56ae8",
+    "audio/adv_05.mp3": "4ccba9a663c97d5bec65d1d99ec07f4ad397660d9d7f80763aca3e541eb3e57b",
+    "audio/adv_06.mp3": "09a02cd39fe7c4677da337bc85d0595387361320ea13aeb77555d7b26ed9f5f0",
+    "audio/adv_07.mp3": "7ba034642f14c5de5fb6bd7637d3d92b6350b19c951a91bd7559c5e8a5877770",
+    "audio/adv_08.mp3": "46589bc6b52a411c153877253c156143e06891f516860e646c259b029b787357",
+    "audio/adv_09.mp3": "5a898b8e168c8ce319347fd06cb494ef937928d8f38d21948d9de8de96b7135e",
+    "audio/adv_10.mp3": "abe0f1d06002b55bb5676dfb71dcad184774e020643383b7c1b242421a69ed76",
+    "audio/new_year_without_jubako_osechi_advanced.mp3": "98e63b02c6baf18d63a6aff4434df764cf931e374afb198b5bd64f2b3bb1511e",
+    "audio/new_year_without_jubako_osechi_standard.mp3": "d5e588224afe1dd7426d773d9a7cd9f698ce55bbde9533f83804c455543e8097",
+    "audio/std_00.mp3": "3498de732475f8902cfa2a45c9c31120c563c7e1941e4c1261f1edaadda81988",
+    "audio/std_01.mp3": "4f46db486f3b73605666c08ec355455fba98e831ad715757903641d773b8fdc7",
+    "audio/std_02.mp3": "f824fa5bb416e8a50f8448c0be2c69d4fa2fda688685baeb39537e826453efbe",
+    "audio/std_03.mp3": "9d71a25f8bad31d3889bd7fcbf45e38455ef75ead25345ebac4d04b53cebce86",
+    "audio/std_04.mp3": "99cb3087e24c0df55bb8e28b0526d22464854fa54bdfd499579af92eeefd2678",
+    "audio/std_05.mp3": "2202c1f292797551b25b5105f391e2acaf15d858a53b714164e64049f598c7fb",
+    "audio/std_06.mp3": "be3a68693ae7c67d78fdcbd25f6dc86b1a9c1c623e208b40988f8aba2453744e",
+    "audio/std_07.mp3": "e57185f03bf0ee186acc9a864749491864d0afaea668cba8c589bddfade4d0bd",
+    "audio/std_08.mp3": "07fe59e1a46b3c1e09cc298ae4602b36a472b568390238fb3d7d348ede0fa703",
+    "audio/std_09.mp3": "31764e1800120558400c15b32b774501bed52bcb458e87c119b8829b7daa696f",
+    "audio/std_10.mp3": "115619743779880ea86a825b0ffeef5318561065a0ed7822aa2636c499119fba",
+    "audio/std_11.mp3": "72be7c955966678259333a2e583a6a8b0ba55c6aff9b25b57c1e726a36794554"
+  },
+  "assets": {
+    "index.html": "37d4196406b01237fd44b9e0a892f974f4626bc6b52ca7e28cac6abf1581e131",
+    "app.js": "471b111f52f915371dc1c92a16ff78e0b9e70f5da4fbec436aa09b4dd6f2b753",
+    "style.css": "8473b3ff66ad2b41968245e93770d84930961b757ea7fcab2ae11198b3cdd3a3"
+  },
+  "files": {
+    "data/article.json": "dbc96fbda81dc9e7f77235fb4e58d920a627ef348b7613c2820e007d597eaf4f",
+    "data/sync_std.json": "7266e3ce60ed5ee413a1e114c7c44ac6748eed9e152075789d03800399c839a1",
+    "data/sync_adv.json": "eb5cbdc41915cd6faa4a3eef1961d5fd1edbab28a70fdaecc3a656c3d3e54c00",
+    "index.html": "37d4196406b01237fd44b9e0a892f974f4626bc6b52ca7e28cac6abf1581e131",
+    "app.js": "471b111f52f915371dc1c92a16ff78e0b9e70f5da4fbec436aa09b4dd6f2b753",
+    "style.css": "8473b3ff66ad2b41968245e93770d84930961b757ea7fcab2ae11198b3cdd3a3"
+  },
+  "sync": {
+    "std": {
+      "engine": "faster-whisper",
+      "model": "medium",
+      "params": {
+        "engine": "faster-whisper",
+        "device": "cpu",
+        "compute_type": "int8",
+        "beam_size": 5,
+        "condition_on_previous_text": false,
+        "vad_filter": false,
+        "word_timestamps": true,
+        "sil_db": -40.0,
+        "min_sil_s": 0.08,
+        "align_mode": "direct",
+        "time_base": "row_local_seconds",
+        "languages": "ja if CJK else en (kp window: en)"
+      },
+      "gate_status": "PASS",
+      "source_sha256": "81cb6bd18d15cf0be342446562efb1dd310e4730bb99da4b4b314d261632d9d6",
+      "rows": 8,
+      "sentences": 58,
+      "min_row_ratio": 0.8571,
+      "low_conf_rows": 0
+    },
+    "adv": {
+      "engine": "faster-whisper",
+      "model": "medium",
+      "params": {
+        "engine": "faster-whisper",
+        "device": "cpu",
+        "compute_type": "int8",
+        "beam_size": 5,
+        "condition_on_previous_text": false,
+        "vad_filter": false,
+        "word_timestamps": true,
+        "sil_db": -40.0,
+        "min_sil_s": 0.08,
+        "align_mode": "direct",
+        "time_base": "row_local_seconds",
+        "languages": "ja if CJK else en (kp window: en)"
+      },
+      "gate_status": "PASS",
+      "source_sha256": "2a5a07763b6e7c82a97c4bf1ebdc30f9fe54287025276d0013f02f1a71754fe5",
+      "rows": 7,
+      "sentences": 51,
+      "min_row_ratio": 0.9802,
+      "low_conf_rows": 1
+    }
+  },
+  "translation_coverage": {
+    "std": {
+      "topic": {
+        "blocks": 1,
+        "translated": 0,
+        "source": "none_approved_translation_hidden"
+      },
+      "story": {
+        "blocks": 3,
+        "translated": 3,
+        "source": "generated"
+      }
+    },
+    "adv": {
+      "topic": {
+        "blocks": 1,
+        "translated": 0,
+        "source": "none_approved_translation_hidden"
+      },
+      "preview": {
+        "blocks": 1,
+        "translated": 1,
+        "source": "generated"
+      },
+      "story": {
+        "blocks": 3,
+        "translated": 3,
+        "source": "generated"
+      },
+      "comment": {
+        "blocks": 2,
+        "translated": 2,
+        "source": "generated"
+      }
+    }
+  },
+  "glossary": {
+    "std": "applied",
+    "adv": "applied"
+  },
+  "ja_manuscript": null,
+  "warnings": [
+    "adv: 低信頼度境界を持つ行 1件(記録のみ)"
+  ],
+  "link_targets": {
+    "parts": {
+      "std": [
+        {
+          "key": "std_04",
+          "kind": "preview",
+          "status": "na_ja_only",
+          "sentences": 2,
+          "linked": 0,
+          "how": []
+        },
+        {
+          "key": "std_06",
+          "kind": "story",
+          "status": "generated",
+          "sentences": 16,
+          "linked": 16,
+          "how": [
+            "gen"
+          ]
+        },
+        {
+          "key": "std_07",
+          "kind": "comment",
+          "status": "na_ja_only",
+          "sentences": 2,
+          "linked": 0,
+          "how": []
+        },
+        {
+          "key": "std_08",
+          "kind": "story",
+          "status": "generated",
+          "sentences": 16,
+          "linked": 16,
+          "how": [
+            "gen"
+          ]
+        },
+        {
+          "key": "std_09",
+          "kind": "comment",
+          "status": "na_ja_only",
+          "sentences": 2,
+          "linked": 0,
+          "how": []
+        },
+        {
+          "key": "std_10",
+          "kind": "story",
+          "status": "generated",
+          "sentences": 18,
+          "linked": 18,
+          "how": [
+            "gen"
+          ]
+        }
+      ],
+      "adv": [
+        {
+          "key": "adv_03",
+          "kind": "preview",
+          "status": "generated",
+          "sentences": 2,
+          "linked": 2,
+          "how": [
+            "gen"
+          ]
+        },
+        {
+          "key": "adv_05",
+          "kind": "story",
+          "status": "generated",
+          "sentences": 11,
+          "linked": 11,
+          "how": [
+            "gen"
+          ]
+        },
+        {
+          "key": "adv_06",
+          "kind": "comment",
+          "status": "generated",
+          "sentences": 2,
+          "linked": 2,
+          "how": [
+            "gen"
+          ]
+        },
+        {
+          "key": "adv_07",
+          "kind": "story",
+          "status": "generated",
+          "sentences": 15,
+          "linked": 15,
+          "how": [
+            "gen"
+          ]
+        },
+        {
+          "key": "adv_08",
+          "kind": "comment",
+          "status": "generated",
+          "sentences": 2,
+          "linked": 2,
+          "how": [
+            "gen"
+          ]
+        },
+        {
+          "key": "adv_09",
+          "kind": "story",
+          "status": "generated",
+          "sentences": 18,
+          "linked": 18,
+          "how": [
+            "gen"
+          ]
+        }
+      ]
+    },
+    "summary": {
+      "std": {
+        "preview": {
+          "parts": 1,
+          "sentences": 2,
+          "linked": 0,
+          "status": {
+            "na_ja_only": 1
+          }
+        },
+        "story": {
+          "parts": 3,
+          "sentences": 50,
+          "linked": 50,
+          "status": {
+            "generated": 3
+          }
+        },
+        "comment": {
+          "parts": 2,
+          "sentences": 4,
+          "linked": 0,
+          "status": {
+            "na_ja_only": 2
+          }
+        }
+      },
+      "adv": {
+        "preview": {
+          "parts": 1,
+          "sentences": 2,
+          "linked": 2,
+          "status": {
+            "generated": 1
+          }
+        },
+        "story": {
+          "parts": 3,
+          "sentences": 44,
+          "linked": 44,
+          "status": {
+            "generated": 3
+          }
+        },
+        "comment": {
+          "parts": 2,
+          "sentences": 4,
+          "linked": 4,
+          "status": {
+            "generated": 2
+          }
+        }
+      }
+    }
+  },
+  "translation_policy": {
+    "story": "en_source_generated_v1",
+    "en_source": "dev_index_html",
+    "ja_originals_preserved": true
+  },
+  "thumbnail": {
+    "file": "thumb.png",
+    "sha256": "cebe042b0636402e05b490640e1111673294a5446611157b8da1e456c3cf665e",
+    "w": 256,
+    "h": 256,
+    "title_en": "Can New Year Still Feel Special Without a Full Osechi Box?",
+    "title_ja": "重箱のおせちをやめても、お正月らしさは残せる？",
+    "input_sha256": "201e8d61c8ef5c96f99ace1b5758ff7c27c96c31d1b28bb763e7cb2a5161a5d1",
+    "model": "gpt-image-2",
+    "quality": "low",
+    "size": "1024x1024",
+    "template_sha256": "667ee920a50859a0d0670a603d5c35dfe18b250bdb65dbdd84ffbffa7d30b975"
+  },
+  "generated_translation": {
+    "model": "gpt-6-luna",
+    "prompt_sha256": "afd3b458b926b211b11e8b1c4de88afdf4b9b93f1db754f44881029ff92626e0",
+    "parts": {
+      "std": {
+        "std_06": {
+          "en_sha256": "b18dfb9691721ae156115d9f49d46b74d1518c75f5b9845a33741992621134e5",
+          "ja_sha256": "dfed37fcf802b1e5ad5815eb2d2ce4cb71bbea9054c1eebcad68c972bd6e8806",
+          "sentences": 16,
+          "context_applied": false,
+          "context_lines": 7,
+          "paragraphs": 6,
+          "context_paragraphs": 6
+        },
+        "std_08": {
+          "en_sha256": "cf7ba19cbb643a21c4b34e81806a13a264cd1e8084ca0e6b54203603e5a734ad",
+          "ja_sha256": "f1db15c19cea8416b4ab6e88fa5e20646aa653d55b1ccda433c9c1f7f6aeae21",
+          "sentences": 16,
+          "context_applied": false,
+          "context_lines": 9,
+          "paragraphs": 8,
+          "context_paragraphs": 8
+        },
+        "std_10": {
+          "en_sha256": "ded56602e160c06d678c3352ae6297edd08ca35f10f3bd814ae3d648df959a37",
+          "ja_sha256": "be772110ffc6b3bb6c0b84ba7e2dbbe0b5ef3c8e6d3c788e44eccdd019b2c653",
+          "sentences": 18,
+          "context_applied": false,
+          "context_lines": 9,
+          "paragraphs": 8,
+          "context_paragraphs": 8
+        }
+      },
+      "adv": {
+        "adv_03": {
+          "en_sha256": "73a110b762037e49091fee05fdaeaca934aa0a94553220c07d2493c5d3165b13",
+          "ja_sha256": "936bdc6d3ecdfdde3117b7c077e5b8389c92cd858ba447a1c557af1c3e760b80",
+          "sentences": 2,
+          "context_applied": false,
+          "context_lines": 7,
+          "paragraphs": 1,
+          "context_paragraphs": 1
+        },
+        "adv_05": {
+          "en_sha256": "a545b902c9b52343eb433548eb26f6469c963ac6f612506c7497f47c23b2f181",
+          "ja_sha256": "11b4e295972f3a3cddb0cd9a373ef802de4ca9d48027e501925f5073dcdb25a3",
+          "sentences": 11,
+          "context_applied": false,
+          "context_lines": 7,
+          "paragraphs": 7,
+          "context_paragraphs": 7
+        },
+        "adv_06": {
+          "en_sha256": "963b0f0da6a28d001b7259c064bc08eb9058484f7b06b6219cb302a631ebcbd0",
+          "ja_sha256": "feefe9e89acd32a2893439571060c1909da57a581ae2d357666fd19be9f8b8ea",
+          "sentences": 2,
+          "context_applied": false,
+          "context_lines": 9,
+          "paragraphs": 1,
+          "context_paragraphs": 1
+        },
+        "adv_07": {
+          "en_sha256": "707f5c0b7908fdee939e15452d2afc555c330f613f6cae94d92ef30230e50fcb",
+          "ja_sha256": "56d7e69b042fa0d3a1117d6ccc6aba331763b7bac3b6900e2ed6786663890f1a",
+          "sentences": 15,
+          "context_applied": false,
+          "context_lines": 8,
+          "paragraphs": 8,
+          "context_paragraphs": 8
+        },
+        "adv_08": {
+          "en_sha256": "e967df5cbd1fa40a949a3ec952ba7184eab7fa1406205c42337f1de5a2e6875c",
+          "ja_sha256": "171a9c2c32730c63d28378c1af16894d63d1a34ce42bd0a7db54fdb5a93cc39a",
+          "sentences": 2,
+          "context_applied": false,
+          "context_lines": 9,
+          "paragraphs": 1,
+          "context_paragraphs": 1
+        },
+        "adv_09": {
+          "en_sha256": "cf1c9c15c1ccaf0c7252c550831172b278e7165cd95577950ae27f4b77d1de4b",
+          "ja_sha256": "ec8f06b975dc34fba6583c853db84eef6b1182d48abb034effaeb93267140939",
+          "sentences": 18,
+          "context_applied": false,
+          "context_lines": 7,
+          "paragraphs": 10,
+          "context_paragraphs": 10
+        }
+      }
+    },
+    "failures": [],
+    "api_calls": {
+      "translate": 0
+    },
+    "cache_hits": 52,
+    "verification": "none(2026-11-03 ユーザー正式決定: 翻訳後の検査AI廃止。決定論チェック[構造・文数・数値]のみ)",
+    "context": {
+      "method": "E-v1",
+      "parts": 0,
+      "cached_parts": 9
+    }
+  },
+  "judge": {
+    "model": "gpt-6-luna",
+    "prompt_sha256": "75dd28ec852a8951aedd28118f796c4005908ab8be835455b7f417c0ffab3f77",
+    "calls": 0,
+    "pairs": 0,
+    "ok": 0,
+    "cache_hits": 0,
+    "failures": []
+  },
+  "ja_align": {
+    "method": "tiered_dp_embed_v2",
+    "model": "text-embedding-3-large",
+    "dims": 1024,
+    "params": {
+      "lam": 2.0,
+      "len_w": 1.0,
+      "pen_12": 0.9,
+      "pen_22": 4.0,
+      "pen_13": 1.5,
+      "skip": 3.0,
+      "tau": 0.5,
+      "delta_path": 0.1,
+      "delta_group": 0.0,
+      "delta_sent": 0.0,
+      "delta_group_en": -0.1,
+      "delta_sent_en": -0.1,
+      "tau_para": 0.55,
+      "tau_floor": 0.4,
+      "det_len_lo": 1.2,
+      "det_len_hi": 6.0,
+      "eq_tau": 0.3,
+      "eq_margin": 0.03,
+      "tau_para_eq": 0.45,
+      "soft_T": 0.2,
+      "soft_p": 0.95,
+      "judge_tau": 0.3
+    },
+    "applicable": true,
+    "coverage": {
+      "std": {
+        "story_parts": 3,
+        "sentences_total": 50,
+        "sentences_linked": 50,
+        "groups_total": 50,
+        "groups_null": 0,
+        "reasons": {},
+        "linked_by_how": {
+          "gen": 50
+        },
+        "coverage": 1.0
+      },
+      "adv": {
+        "story_parts": 6,
+        "sentences_total": 50,
+        "sentences_linked": 50,
+        "groups_total": 50,
+        "groups_null": 0,
+        "reasons": {},
+        "linked_by_how": {
+          "gen": 50
+        },
+        "coverage": 1.0
+      }
+    },
+    "input_sha256": {
+      "std": {
+        "std_06": "ead599f7eed453487d98f79e24c5e8b0384b6bab4d47f205679a92df6bb85799",
+        "std_08": "47b01ed4e9d61388e60e7d0c1e13c279144f790be7b278551249563a615f0a82",
+        "std_10": "6bde2e09a1b831bcacb61696cf14ff70e11b086541d48cb880285bb90153bb96"
+      },
+      "adv": {
+        "adv_03": "7c50805f41c90244cc1669e2af4f59d8a0ec903dbd95673327caadc1602a94d7",
+        "adv_05": "9eeeb5d31aea06c70070a9a7cfc1197c7e16be857d424da87324461f78ec5e8b",
+        "adv_06": "9b3fcb9e42e6d97509c36e4749d219cecc53d1bfb09e62de7d27b5749b4665e3",
+        "adv_07": "2d6bab5e0b0a830b8949fff0af77ea086d26334beeeec2a501ae6db7e0037fb3",
+        "adv_08": "4e988a43fb100ff3100cddf86bcaf7eeb1529e6b709a2bf133d1a5af07b00127",
+        "adv_09": "16ebfa0d806fbe12032f4cbf7d261dd005f01bac554ef08df51bff27df57e87d"
+      }
+    },
+    "degraded": [],
+    "embedding": {
+      "api_calls": 0,
+      "tokens": 0,
+      "cached_hits": 0
+    }
+  },
+  "episode_check": {
+    "std": {
+      "rows_checked": 12,
+      "rows_skipped_silent": 0,
+      "max_abs_lag_s": 0.0,
+      "min_corr": 0.99816,
+      "episode_dur_s": 222.94,
+      "timeline_total_s": 222.897,
+      "length_diff_s": 0.043,
+      "length_basis": "run_timeline",
+      "bandlimit_hz": 4000,
+      "corr_min": 0.985
+    },
+    "adv": {
+      "rows_checked": 11,
+      "rows_skipped_silent": 0,
+      "max_abs_lag_s": 0.0,
+      "min_corr": 0.99752,
+      "episode_dur_s": 199.97,
+      "timeline_total_s": 199.928,
+      "length_diff_s": 0.042,
+      "length_basis": "run_timeline",
+      "bandlimit_hz": 4000,
+      "corr_min": 0.985
+    }
+  },
+  "translation_unify": {
+    "status": "done",
+    "input_set_sha256": "2c2bb56e46c8464b58eaad26c273c4fd7e7d21449ad1d053740a6ba1f97f25b5",
+    "separate_senses": [],
+    "unified": [
+      "fish cake",
+      "make room for"
+    ]
+  },
+  "timeline_check": {
+    "std": {
+      "checked": true,
+      "rows": 12,
+      "timeline_entries": 12
+    },
+    "adv": {
+      "checked": true,
+      "rows": 11,
+      "timeline_entries": 11
+    }
+  },
+  "vocab_audio": {
+    "required": true,
+    "files": {
+      "audio/vocab_a2_1.mp3": "2d053d7252cac79b812a5b5c66c7ec1356ce8b4b5dd8b15113a3284621ba789b",
+      "audio/vocab_a2_2.mp3": "d086868db889b98ae558e47ede43aa3630451b14a982017389567040fe1f6c73",
+      "audio/vocab_a2_3.mp3": "cd644a291d2ba503dadfe31ff57a9246b4b93fa6f949efd23fac73cac097ebac",
+      "audio/vocab_a2_4.mp3": "85ea46a7a73818f72be5a966c1921a25f70ef092ed9a147dee00b8f5155279d4",
+      "audio/vocab_a2_5.mp3": "ac2e2829d089b6c43c7748ecc713723ae2261bb2c76734c13c09e0a08f5ddea7",
+      "audio/vocab_b1b_1.mp3": "2d053d7252cac79b812a5b5c66c7ec1356ce8b4b5dd8b15113a3284621ba789b",
+      "audio/vocab_b1b_2.mp3": "e0be03dfb7d6fbb9104f7c5e036c3308fde98bb0ec5cc18ce405034058d54377",
+      "audio/vocab_b1b_3.mp3": "fa442e148f56fa84074cd041061b3915edbdb6a0afaacc876c070cd96127ce57",
+      "audio/vocab_b1b_4.mp3": "a041dbe058ab1a120dea7ab24eb37a6813539b5bf38f1c2703e64e131267ec39",
+      "audio/vocab_b1b_5.mp3": "018e6f45292bff91ac1057d6f010a4ed28aeff1f94989aa0e0fe252a85bb1511"
+    },
+    "items": 10,
+    "lead_trim": {
+      "version": "lead_trim_v1",
+      "items": 10,
+      "classes": {
+        "difficult": 1,
+        "skip": 7,
+        "trim": 2
+      },
+      "legacy_untrimmed": 0,
+      "fallback_untrimmed": 0
+    }
+  }
+}
